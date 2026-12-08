@@ -1,0 +1,257 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZMIO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SCREEN-FILE ASSIGN TO WORKSTATION-ZMDISP
+               ORGANIZATION IS TRANSACTION
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS SCREEN-STATUS.
+           SELECT STORY-FILE ASSIGN TO DATABASE-ZSTORY
+               ORGANIZATION IS SEQUENTIAL
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS STORY-STATUS.
+           SELECT SAVE-FILE ASSIGN TO DATABASE-ZSAVE
+               ORGANIZATION IS SEQUENTIAL
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS SAVE-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD SCREEN-FILE.
+       01 SCREEN-ROW.
+           COPY DDS-ALL-FORMATS OF ZMDISP.
+       FD STORY-FILE.
+       01 STORY-ROW PIC X(80).
+       FD SAVE-FILE.
+       01 SAVE-ROW PIC X(80).
+       WORKING-STORAGE SECTION.
+       01 SCREEN-STATUS PIC XX.
+       01 STORY-STATUS PIC XX.
+       01 SAVE-STATUS PIC XX.
+       01 CURRENT-STATUS PIC X(76).
+       01 LOWER-HISTORY.
+          02 LOWER-ROW PIC X(76) OCCURS 19.
+       01 UPPER-HISTORY.
+          02 UPPER-ROW PIC X(76) OCCURS 17.
+       01 VISIBLE-PAGE.
+          02 VISIBLE-ROW PIC X(76) OCCURS 19.
+       01 ROW-INDEX PIC S9(4) COMP-4.
+       01 HISTORY-INDEX PIC S9(4) COMP-4.
+       01 UPPER-SIZE PIC S9(4) COMP-4.
+       01 LOWER-SIZE PIC S9(4) COMP-4.
+       01 CURRENT-SIZE PIC S9(4) COMP-4.
+       01 NEW-LINES PIC S9(4) COMP-4.
+       01 UPPER-NUMBER PIC 99.
+       01 PROMPT-TEXT PIC X(76).
+       01 COMMAND-TEXT PIC X(74).
+       01 EXIT-REQUEST PIC 9.
+       LINKAGE SECTION.
+       01 ACTION-CODE PIC X.
+       01 IO-BUFFER PIC X(80).
+       01 IO-WINDOW-ROW REDEFINES IO-BUFFER.
+          02 FILLER PIC X(78).
+          02 IO-ROW-NUMBER PIC 99.
+       01 ECHO-LINE REDEFINES IO-BUFFER.
+          02 ECHO-PREFIX PIC XX.
+          02 ECHO-TEXT PIC X(74).
+          02 FILLER PIC X(4).
+       01 IO-STATUS PIC XX.
+       PROCEDURE DIVISION USING ACTION-CODE IO-BUFFER IO-STATUS.
+       NATIVE-IO.
+           MOVE '00' TO IO-STATUS
+           IF ACTION-CODE = 'O'
+               PERFORM OPEN-SCREEN
+           ELSE
+           IF ACTION-CODE = 'X'
+               PERFORM CLOSE-SCREEN
+           ELSE
+           IF ACTION-CODE = 'K'
+               PERFORM CLEAR-SCREEN
+           ELSE
+           IF ACTION-CODE = 'T'
+               MOVE IO-BUFFER TO CURRENT-STATUS
+           ELSE
+           IF ACTION-CODE = 'S'
+               PERFORM SET-UPPER-SIZE
+           ELSE
+           IF ACTION-CODE = 'U'
+               PERFORM WRITE-UPPER
+           ELSE
+           IF ACTION-CODE = 'W'
+               PERFORM WRITE-LOWER
+           ELSE
+           IF ACTION-CODE = 'I'
+               PERFORM READ-COMMAND
+           ELSE
+           IF ACTION-CODE = 'L'
+               OPEN INPUT STORY-FILE
+               MOVE STORY-STATUS TO IO-STATUS
+           ELSE
+           IF ACTION-CODE = 'R'
+               READ STORY-FILE
+               MOVE STORY-STATUS TO IO-STATUS
+               MOVE STORY-ROW TO IO-BUFFER
+           ELSE
+           IF ACTION-CODE = 'C'
+               CLOSE STORY-FILE
+               MOVE STORY-STATUS TO IO-STATUS
+           ELSE
+           IF ACTION-CODE = 'A'
+               OPEN EXTEND SAVE-FILE
+               MOVE SAVE-STATUS TO IO-STATUS
+           ELSE
+           IF ACTION-CODE = 'B'
+               OPEN INPUT SAVE-FILE
+               MOVE SAVE-STATUS TO IO-STATUS
+           ELSE
+           IF ACTION-CODE = 'D'
+               MOVE IO-BUFFER TO SAVE-ROW
+               WRITE SAVE-ROW
+               MOVE SAVE-STATUS TO IO-STATUS
+           ELSE
+           IF ACTION-CODE = 'E'
+               READ SAVE-FILE
+               MOVE SAVE-STATUS TO IO-STATUS
+               MOVE SAVE-ROW TO IO-BUFFER
+           ELSE
+           IF ACTION-CODE = 'F'
+               CLOSE SAVE-FILE
+               MOVE SAVE-STATUS TO IO-STATUS
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF END-IF
+           GOBACK.
+
+       OPEN-SCREEN.
+           OPEN I-O SCREEN-FILE
+           MOVE SCREEN-STATUS TO IO-STATUS
+           PERFORM CLEAR-SCREEN.
+
+       CLEAR-SCREEN.
+           MOVE SPACES TO CURRENT-STATUS LOWER-HISTORY UPPER-HISTORY
+                           VISIBLE-PAGE
+           MOVE 0 TO CURRENT-SIZE UPPER-SIZE NEW-LINES EXIT-REQUEST
+           MOVE 19 TO LOWER-SIZE.
+
+       SET-UPPER-SIZE.
+           IF IO-ROW-NUMBER IS NUMERIC
+               MOVE IO-ROW-NUMBER TO UPPER-NUMBER
+               IF UPPER-NUMBER <= 17
+                   MOVE UPPER-NUMBER TO UPPER-SIZE
+                   COMPUTE LOWER-SIZE = 19 - UPPER-SIZE
+                   MOVE SPACES TO UPPER-HISTORY
+               END-IF
+           END-IF.
+
+       WRITE-UPPER.
+           IF IO-ROW-NUMBER IS NUMERIC
+               MOVE IO-ROW-NUMBER TO UPPER-NUMBER
+               IF UPPER-NUMBER >= 1 AND UPPER-NUMBER <= UPPER-SIZE
+                   MOVE IO-BUFFER TO UPPER-ROW(UPPER-NUMBER)
+               END-IF
+           END-IF.
+
+       WRITE-LOWER.
+           IF EXIT-REQUEST = 1
+               MOVE 'EX' TO IO-STATUS
+           ELSE
+               PERFORM APPEND-LINE
+               ADD 1 TO NEW-LINES
+               IF NEW-LINES >= LOWER-SIZE
+                   MOVE 'Enter=More   F3=Exit' TO PROMPT-TEXT
+                   PERFORM SHOW-SCREEN
+               END-IF
+           END-IF.
+
+       APPEND-LINE.
+           IF CURRENT-SIZE < 19
+               ADD 1 TO CURRENT-SIZE
+           ELSE
+               PERFORM VARYING ROW-INDEX FROM 1 BY 1
+                   UNTIL ROW-INDEX > 18
+                   COMPUTE HISTORY-INDEX = ROW-INDEX + 1
+                   MOVE LOWER-ROW(HISTORY-INDEX) TO LOWER-ROW(ROW-INDEX)
+               END-PERFORM
+           END-IF
+           MOVE IO-BUFFER TO LOWER-ROW(CURRENT-SIZE).
+
+       READ-COMMAND.
+           IF EXIT-REQUEST = 1
+               MOVE 'EX' TO IO-STATUS
+           ELSE
+               MOVE 'Enter=Submit command   F3=Exit' TO PROMPT-TEXT
+               PERFORM SHOW-SCREEN
+               IF IO-STATUS = '00'
+                   MOVE CMD OF PLAY-I TO COMMAND-TEXT
+                   PERFORM ECHO-COMMAND
+                   MOVE COMMAND-TEXT TO IO-BUFFER
+               END-IF
+           END-IF.
+
+       ECHO-COMMAND.
+           MOVE SPACES TO IO-BUFFER
+           MOVE '> ' TO ECHO-PREFIX
+           MOVE COMMAND-TEXT TO ECHO-TEXT
+           IF CURRENT-SIZE > 0 AND LOWER-ROW(CURRENT-SIZE) = '>'
+               MOVE IO-BUFFER TO LOWER-ROW(CURRENT-SIZE)
+           ELSE
+               PERFORM APPEND-LINE
+           END-IF.
+
+       CLOSE-SCREEN.
+           IF EXIT-REQUEST = 0 AND NEW-LINES > 0
+               MOVE 'Enter=Close   F3=Exit' TO PROMPT-TEXT
+               PERFORM SHOW-SCREEN
+           END-IF
+           CLOSE SCREEN-FILE
+           MOVE SCREEN-STATUS TO IO-STATUS.
+
+       SHOW-SCREEN.
+           PERFORM ASSEMBLE-PAGE
+           MOVE CURRENT-STATUS TO ZSTATUS OF PLAY-O
+           MOVE VISIBLE-ROW(1) TO ZLINE01 OF PLAY-O
+           MOVE VISIBLE-ROW(2) TO ZLINE02 OF PLAY-O
+           MOVE VISIBLE-ROW(3) TO ZLINE03 OF PLAY-O
+           MOVE VISIBLE-ROW(4) TO ZLINE04 OF PLAY-O
+           MOVE VISIBLE-ROW(5) TO ZLINE05 OF PLAY-O
+           MOVE VISIBLE-ROW(6) TO ZLINE06 OF PLAY-O
+           MOVE VISIBLE-ROW(7) TO ZLINE07 OF PLAY-O
+           MOVE VISIBLE-ROW(8) TO ZLINE08 OF PLAY-O
+           MOVE VISIBLE-ROW(9) TO ZLINE09 OF PLAY-O
+           MOVE VISIBLE-ROW(10) TO ZLINE10 OF PLAY-O
+           MOVE VISIBLE-ROW(11) TO ZLINE11 OF PLAY-O
+           MOVE VISIBLE-ROW(12) TO ZLINE12 OF PLAY-O
+           MOVE VISIBLE-ROW(13) TO ZLINE13 OF PLAY-O
+           MOVE VISIBLE-ROW(14) TO ZLINE14 OF PLAY-O
+           MOVE VISIBLE-ROW(15) TO ZLINE15 OF PLAY-O
+           MOVE VISIBLE-ROW(16) TO ZLINE16 OF PLAY-O
+           MOVE VISIBLE-ROW(17) TO ZLINE17 OF PLAY-O
+           MOVE VISIBLE-ROW(18) TO ZLINE18 OF PLAY-O
+           MOVE VISIBLE-ROW(19) TO ZLINE19 OF PLAY-O
+           MOVE PROMPT-TEXT TO PROMPT OF PLAY-O
+           MOVE SPACES TO CMD OF PLAY-O
+           WRITE SCREEN-ROW FORMAT IS 'PLAY'
+           IF SCREEN-STATUS = '00'
+               READ SCREEN-FILE FORMAT IS 'PLAY'
+           END-IF
+           MOVE SCREEN-STATUS TO IO-STATUS
+           IF SCREEN-STATUS = '00' AND IN03 OF PLAY-I = B'1'
+               MOVE 1 TO EXIT-REQUEST
+               MOVE 'EX' TO IO-STATUS
+           END-IF
+           MOVE 0 TO NEW-LINES.
+
+       ASSEMBLE-PAGE.
+           MOVE SPACES TO VISIBLE-PAGE
+           PERFORM VARYING ROW-INDEX FROM 1 BY 1
+               UNTIL ROW-INDEX > UPPER-SIZE
+               MOVE UPPER-ROW(ROW-INDEX) TO VISIBLE-ROW(ROW-INDEX)
+           END-PERFORM
+           MOVE 1 TO HISTORY-INDEX
+           IF CURRENT-SIZE > LOWER-SIZE
+               COMPUTE HISTORY-INDEX = CURRENT-SIZE - LOWER-SIZE + 1
+           END-IF
+           PERFORM UNTIL HISTORY-INDEX > CURRENT-SIZE OR ROW-INDEX > 19
+               MOVE LOWER-ROW(HISTORY-INDEX) TO VISIBLE-ROW(ROW-INDEX)
+               ADD 1 TO HISTORY-INDEX ROW-INDEX
+           END-PERFORM.

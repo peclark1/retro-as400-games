@@ -1,0 +1,37 @@
+     A* ADVENTD - ADVENTURE/400 5250 transcript and command line
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SCREEN
+     A                                      CA03(03)
+     A                                      CF05(05)
+     A                                      CF06(06)
+     A                                      CF10(10)
+     A                                      CF11(11)
+     A            HEAD          78A  O  1  2
+     A                                      DSPATR(HI)
+     A            L01           78A  O  2  2
+     A            L02           78A  O  3  2
+     A            L03           78A  O  4  2
+     A            L04           78A  O  5  2
+     A            L05           78A  O  6  2
+     A            L06           78A  O  7  2
+     A            L07           78A  O  8  2
+     A            L08           78A  O  9  2
+     A            L09           78A  O 10  2
+     A            L10           78A  O 11  2
+     A            L11           78A  O 12  2
+     A            L12           78A  O 13  2
+     A            L13           78A  O 14  2
+     A            L14           78A  O 15  2
+     A            L15           78A  O 16  2
+     A            L16           78A  O 17  2
+     A            L17           78A  O 18  2
+     A            L18           78A  O 19  2
+     A            L19           78A  O 20  2
+     A            L20           78A  O 21  2
+     A                                 22  2'>'
+     A                                      DSPATR(HI)
+     A            CMD           74A  B 22  4
+     A                                      CHECK(LC)
+     A            NOTE          78A  O 23  2
+     A                                      DSPATR(HI)
+     A            KEYS          78A  O 24  2

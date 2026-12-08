@@ -1,0 +1,32 @@
+     A* WANDERD - WANDER/400 5250 transcript and command line
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R SCREEN
+     A                                      CA03(03)
+     A            L01           79A  O  1  2
+     A            L02           79A  O  2  2
+     A            L03           79A  O  3  2
+     A            L04           79A  O  4  2
+     A            L05           79A  O  5  2
+     A            L06           79A  O  6  2
+     A            L07           79A  O  7  2
+     A            L08           79A  O  8  2
+     A            L09           79A  O  9  2
+     A            L10           79A  O 10  2
+     A            L11           79A  O 11  2
+     A            L12           79A  O 12  2
+     A            L13           79A  O 13  2
+     A            L14           79A  O 14  2
+     A            L15           79A  O 15  2
+     A            L16           79A  O 16  2
+     A            L17           79A  O 17  2
+     A            L18           79A  O 18  2
+     A            L19           79A  O 19  2
+     A            L20           79A  O 20  2
+     A            L21           79A  O 21  2
+     A            L22           79A  O 22  2
+     A                                 23  2'>'
+     A                                      DSPATR(HI)
+     A            CMD           75A  B 23  4
+     A                                      CHECK(LC)
+     A            INFO          78A  O 24  2
+     A                                      DSPATR(HI)

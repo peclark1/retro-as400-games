@@ -1,0 +1,33 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA07(07)
+     A                                      CA08(08)
+     A                                  1  2'ROCHESTER LAB - 1988'
+     A                                      COLOR(WHT)
+     A            L01           76A  O  2  2
+     A            L02           76A  O  3  2
+     A            L03           76A  O  4  2
+     A            L04           76A  O  5  2
+     A            L05           76A  O  6  2
+     A            L06           76A  O  7  2
+     A            L07           76A  O  8  2
+     A            L08           76A  O  9  2
+     A            L09           76A  O 10  2
+     A            L10           76A  O 11  2
+     A            L11           76A  O 12  2
+     A            L12           76A  O 13  2
+     A            L13           76A  O 14  2
+     A            L14           76A  O 15  2
+     A            L15           76A  O 16  2
+     A            L16           76A  O 17  2
+     A            L17           76A  O 18  2
+     A            L18           76A  O 19  2
+     A            L19           76A  O 20  2
+     A            L20           76A  O 21  2
+     A                                 22  2'>'
+     A            CMD           60A  B 22  4
+     A                                      DSPATR(UL)
+     A            STATTXT       76A  O 23  2
+     A                                 24  2'F3 Exit F7 Back F8 Forward'
+     A                                 24 33'HELP SAVE RESTORE SCORE'

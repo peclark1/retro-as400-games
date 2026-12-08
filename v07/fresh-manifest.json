@@ -1,0 +1,47 @@
+{
+  "bootstrap": "v07/GM7INST.cl",
+  "records": 549,
+  "members_from": "v06/manifest.json",
+  "members": [
+    [
+      "v05/help/GHELPD.dds",
+      24,
+      "GAMES/QDDSSRC"
+    ],
+    [
+      "v07/GAMES47D.dds",
+      45,
+      "GAMES/QDDSSRC"
+    ],
+    [
+      "v07/GHELP7.cl",
+      317,
+      "GAMES/QCLSRC"
+    ],
+    [
+      "v07/GAMES7.cl",
+      147,
+      "GAMES/QCLSRC"
+    ],
+    [
+      "rochester/ROCH3D.dds",
+      33,
+      "ROCH400/QDDSSRC"
+    ],
+    [
+      "@ROCH3G.cbl",
+      2525,
+      "ROCH400/QLBLSRC"
+    ],
+    [
+      "rochester/RCHNEW.cl",
+      11,
+      "ROCH400/QCLSRC"
+    ],
+    [
+      "rochester/RCHPLAYG.cl",
+      14,
+      "ROCH400/QCLSRC"
+    ]
+  ]
+}

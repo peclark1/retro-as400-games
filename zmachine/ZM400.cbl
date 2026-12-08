@@ -1,0 +1,2211 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ZM400.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      * Story addresses are zero-based. Z-machine words are unsigned;
+      * signed operations explicitly convert their inputs.
+      * V1R1 limits each COBOL data item to 32767 bytes.
+      * Banks of 16000 bytes also align with 80-byte save rows.
+       01 STORY-BANK-1.
+          02 STORY-BYTE-1 PIC X OCCURS 16000.
+       01 STORY-ID REDEFINES STORY-BANK-1.
+          02 FILLER PIC X(2).
+          02 STORY-RELEASE PIC XX.
+          02 FILLER PIC X(10).
+          02 STORY-STATIC PIC XX.
+          02 FILLER PIC XX.
+          02 STORY-SERIAL PIC X(6).
+          02 FILLER PIC XX.
+          02 STORY-SIZE-AND-SUM PIC X(4).
+          02 FILLER PIC X(15970).
+       01 STORY-BANK-2.
+          02 STORY-BYTE-2 PIC X OCCURS 16000.
+       01 STORY-BANK-3.
+          02 STORY-BYTE-3 PIC X OCCURS 16000.
+       01 STORY-BANK-4.
+          02 STORY-BYTE-4 PIC X OCCURS 16000.
+       01 STORY-BANK-5.
+          02 STORY-LOW-5 PIC X(1600).
+          02 FILLER PIC X(14400).
+       01 STORY-VIEW-5 REDEFINES STORY-BANK-5.
+          02 STORY-BYTE-5 PIC X OCCURS 16000.
+       01 STORY-BANK-6.
+          02 STORY-BYTE-6 PIC X OCCURS 16000.
+       01 STORY-BANK-7.
+          02 STORY-BYTE-7 PIC X OCCURS 16000.
+       01 STORY-BANK-8.
+          02 STORY-BYTE-8 PIC X OCCURS 16000.
+       01 STORY-BANK-9.
+          02 STORY-BYTE-9 PIC X OCCURS 3072.
+       01 ORIGINAL-BANK-1 PIC X(16000).
+       01 ORIGINAL-BANK-2 PIC X(16000).
+       01 ORIGINAL-BANK-3 PIC X(16000).
+       01 ORIGINAL-BANK-4 PIC X(16000).
+       01 ORIGINAL-BANK-5 PIC X(1600).
+       01 STATE-IMAGE.
+          02 PC PIC S9(9) COMP-4.
+          02 SP PIC S9(9) COMP-4.
+          02 FRAME-DEPTH PIC S9(9) COMP-4.
+          02 RANDOM-STATE PIC S9(9) COMP-4.
+          02 RANDOM-CYCLE PIC S9(9) COMP-4.
+          02 RANDOM-POSITION PIC S9(9) COMP-4.
+          02 STACK-WORD PIC S9(9) COMP-4 OCCURS 2048.
+          02 CALL-FRAME OCCURS 128.
+             03 RETURN-PC PIC S9(9) COMP-4.
+             03 STACK-BASE PIC S9(9) COMP-4.
+             03 RETURN-VAR PIC S9(9) COMP-4.
+             03 LOCAL-COUNT PIC S9(9) COMP-4.
+             03 LOCAL-WORD PIC S9(9) COMP-4 OCCURS 15.
+      * The state portion is padded to 226 physical-file records.
+       01 SAVE-STATE PIC X(18080).
+       01 SAVE-STATE-RECORDS REDEFINES SAVE-STATE.
+          02 STATE-RECORD PIC X(80) OCCURS 226.
+       01 LATEST-STATE PIC X(18080).
+       01 SAVE-BANK-1.
+          02 BANK-RECORD-1 PIC X(80) OCCURS 200.
+       01 LATEST-BANK-1 PIC X(16000).
+       01 SAVE-BANK-2.
+          02 BANK-RECORD-2 PIC X(80) OCCURS 200.
+       01 LATEST-BANK-2 PIC X(16000).
+       01 SAVE-BANK-3.
+          02 BANK-RECORD-3 PIC X(80) OCCURS 200.
+       01 LATEST-BANK-3 PIC X(16000).
+       01 SAVE-BANK-4.
+          02 BANK-RECORD-4 PIC X(80) OCCURS 200.
+       01 LATEST-BANK-4 PIC X(16000).
+       01 SAVE-BANK-5.
+          02 BANK-RECORD-5 PIC X(80) OCCURS 20.
+       01 LATEST-BANK-5 PIC X(1600).
+       01 SAVE-HEADER.
+          02 FILLER PIC X(8) VALUE 'ZM400-01'.
+          02 SAVE-RELEASE PIC XX.
+          02 SAVE-SERIAL PIC X(6).
+          02 SAVE-SIZE-AND-SUM PIC X(4).
+          02 SAVE-STATIC PIC XX.
+          02 FILLER PIC X(58) VALUE SPACES.
+       01 SAVE-END PIC X(80) VALUE 'END-ZM400-01'.
+       01 SAVE-COUNT PIC S9(9) COMP-4.
+       01 SAVE-FOOTER-INDEX PIC S9(9) COMP-4.
+       01 SAVE-INDEX PIC S9(9) COMP-4.
+       01 SAVE-BANK-NUMBER PIC S9(4) COMP-4.
+       01 SAVE-ROW-NUMBER PIC S9(4) COMP-4.
+       01 HAVE-SAVE PIC 9.
+       01 STORY-SIZE PIC S9(9) COMP-4.
+       01 STATIC-START PIC S9(9) COMP-4.
+       01 HIGH-START PIC S9(9) COMP-4.
+       01 START-PC PIC S9(9) COMP-4.
+       01 GLOBALS-BASE PIC S9(9) COMP-4.
+       01 OBJECTS-BASE PIC S9(9) COMP-4.
+       01 ABBREV-BASE PIC S9(9) COMP-4.
+       01 DICTIONARY-BASE PIC S9(9) COMP-4.
+       01 CHECKSUM PIC S9(9) COMP-4.
+       01 HEADER-CHECKSUM PIC S9(9) COMP-4.
+       01 HEADER-LENGTH PIC S9(9) COMP-4.
+       01 MEMORY-ADDRESS PIC S9(9) COMP-4.
+       01 BANK-NUMBER PIC S9(4) COMP-4.
+       01 BYTE-INDEX PIC S9(9) COMP-4.
+       01 CHECKSUM-INDEX PIC S9(9) COMP-4.
+       01 MEMORY-VALUE PIC S9(9) COMP-4.
+       01 WORD-HIGH PIC S9(4) COMP-4.
+       01 RAW-WORD.
+          02 HIGH-BYTE PIC X.
+          02 LOW-BYTE PIC X.
+       01 RAW-SIGNED REDEFINES RAW-WORD PIC S9(4) COMP-4.
+       01 FINISHED PIC 9 VALUE 0.
+       01 FAULT-TEXT PIC X(45).
+       01 INSTRUCTION-PC PIC 9(6).
+       01 DISPLAYED-OP PIC 999.
+       01 OPCODE PIC S9(9) COMP-4.
+       01 OP-FORM PIC S9(9) COMP-4.
+          88 ZERO-OP VALUE 0.
+          88 ONE-OP VALUE 1.
+          88 TWO-OP VALUE 2.
+          88 VARIABLE-OP VALUE 3.
+       01 FULL-OP PIC S9(9) COMP-4.
+       01 TYPE-BYTE PIC S9(9) COMP-4.
+       01 OPERAND-TYPE PIC S9(9) COMP-4.
+       01 OPERAND-COUNT PIC S9(9) COMP-4.
+       01 OPERANDS.
+          02 OPERAND-1 PIC S9(9) COMP-4.
+          02 OPERAND-2 PIC S9(9) COMP-4.
+          02 OPERAND-3 PIC S9(9) COMP-4.
+          02 OPERAND-4 PIC S9(9) COMP-4.
+       01 OPERAND-TABLE REDEFINES OPERANDS.
+          02 OPERAND-WORD PIC S9(9) COMP-4 OCCURS 4.
+       01 RESULT-WORD PIC S9(9) COMP-4.
+       01 SIGNED-A PIC S9(9) COMP-4.
+       01 SIGNED-B PIC S9(9) COMP-4.
+       01 ARITHMETIC-RESULT PIC S9(15) COMP-3.
+       01 VAR-NUMBER PIC S9(9) COMP-4.
+       01 VAR-VALUE PIC S9(9) COMP-4.
+       01 INDIRECT-ACCESS PIC 9.
+       01 STACK-MINIMUM PIC S9(9) COMP-4.
+       01 BRANCH-TEST PIC 9.
+       01 BRANCH-SENSE PIC S9(9) COMP-4.
+       01 BRANCH-OFFSET PIC S9(9) COMP-4.
+       01 ROUTINE-ADDRESS PIC S9(9) COMP-4.
+       01 ROUTINE-RETURN PIC S9(9) COMP-4.
+       01 LOCAL-INDEX PIC S9(9) COMP-4.
+       01 OBJECT-NUMBER PIC S9(9) COMP-4.
+       01 OBJECT-ADDRESS PIC S9(9) COMP-4.
+       01 OBJECT-PARENT PIC S9(9) COMP-4.
+       01 OBJECT-SIBLING PIC S9(9) COMP-4.
+       01 OBJECT-DEST PIC S9(9) COMP-4.
+       01 OBJECT-LINKS PIC S9(9) COMP-4.
+       01 PROPERTY-NUMBER PIC S9(9) COMP-4.
+       01 PROPERTY-ADDRESS PIC S9(9) COMP-4.
+       01 PROPERTY-SIZE PIC S9(9) COMP-4.
+       01 PROPERTY-WANTED PIC S9(9) COMP-4.
+       01 BIT-A PIC S9(9) COMP-4.
+       01 BIT-B PIC S9(9) COMP-4.
+       01 BIT-RESULT PIC S9(9) COMP-4.
+       01 BIT-PLACE PIC S9(9) COMP-4.
+       01 BIT-OPERATION PIC X.
+       01 BIT-1 PIC S9(9) COMP-4.
+       01 BIT-2 PIC S9(9) COMP-4.
+       01 QUOTIENT-VALUE PIC S9(9) COMP-4.
+       01 REMAINDER-VALUE PIC S9(9) COMP-4.
+       01 COUNT-INDEX PIC S9(9) COMP-4.
+       01 LOAD-INDEX PIC S9(9) COMP-4.
+       01 RECORD-INDEX PIC S9(9) COMP-4.
+       01 HEX-VALUE PIC S9(9) COMP-4.
+       01 HEX-HIGH PIC S9(9) COMP-4.
+       01 USABLE-DATE PIC 9(6).
+       01 USABLE-TIME PIC 9(8).
+       01 IO-ACTION PIC X.
+       01 IO-BUFFER.
+          02 IO-CHAR PIC X OCCURS 80.
+       01 IO-WINDOW-ROW REDEFINES IO-BUFFER.
+          02 FILLER PIC X(78).
+          02 IO-ROW-NUMBER PIC 99.
+       01 STORY-HEADER REDEFINES IO-BUFFER.
+          02 TRANSPORT-TAG PIC X(6).
+          02 TRANSPORT-SIZE PIC 9(6).
+          02 FILLER PIC X(68).
+       01 IO-STATUS PIC XX.
+       01 SCREEN-IS-OPEN PIC 9 VALUE 0.
+       01 OUTPUT-LINE.
+          02 LINE-CHAR PIC X OCCURS 80.
+       01 TRANSFER-INDEX PIC S9(4) COMP-4.
+       01 OUTPUT-LENGTH PIC S9(9) COMP-4.
+       01 WRAP-INDEX PIC S9(9) COMP-4.
+       01 WRAP-TAIL PIC S9(9) COMP-4.
+       01 STREAM-SCREEN PIC 9.
+       01 STREAM-TABLE PIC S9(9) COMP-4.
+       01 STREAM-COUNT PIC S9(9) COMP-4.
+       01 CURRENT-WINDOW PIC S9(9) COMP-4.
+       01 UPPER-LINES PIC S9(9) COMP-4.
+       01 UPPER-LINE-NUMBER PIC S9(9) COMP-4.
+       01 INPUT-LINE.
+          02 INPUT-CHAR PIC X OCCURS 80.
+       01 INPUT-LIMIT PIC S9(9) COMP-4.
+       01 INPUT-LENGTH PIC S9(9) COMP-4.
+       01 INPUT-INDEX PIC S9(9) COMP-4.
+       01 TEXT-BUFFER PIC S9(9) COMP-4.
+       01 PARSE-BUFFER PIC S9(9) COMP-4.
+       01 TOKEN-START PIC S9(9) COMP-4.
+       01 TOKEN-LENGTH PIC S9(9) COMP-4.
+       01 TOKEN-COUNT PIC S9(9) COMP-4.
+       01 TOKEN-LIMIT PIC S9(9) COMP-4.
+       01 PARSE-ENTRY PIC S9(9) COMP-4.
+       01 IS-SEPARATOR PIC 9.
+       01 SEPARATORS PIC S9(9) COMP-4.
+       01 DICTIONARY-START PIC S9(9) COMP-4.
+       01 DICTIONARY-WIDTH PIC S9(9) COMP-4.
+       01 DICTIONARY-SIZE PIC S9(9) COMP-4.
+       01 DICTIONARY-SORTED PIC 9.
+       01 DICTIONARY-LOW PIC S9(9) COMP-4.
+       01 DICTIONARY-HIGH PIC S9(9) COMP-4.
+       01 DICTIONARY-MIDDLE PIC S9(9) COMP-4.
+       01 DICTIONARY-ENTRY PIC S9(9) COMP-4.
+       01 DICTIONARY-KEY.
+          02 KEY-WORD PIC S9(9) COMP-4 OCCURS 2.
+       01 KEY-CHARS.
+          02 KEY-CHAR PIC S9(9) COMP-4 OCCURS 6.
+       01 KEY-INDEX PIC S9(9) COMP-4.
+       01 DICTIONARY-CODE PIC S9(9) COMP-4.
+       01 TOKEN-INDEX PIC S9(9) COMP-4.
+       01 TEXT-ADDRESS PIC S9(9) COMP-4.
+       01 TEXT-WORD PIC S9(9) COMP-4.
+       01 TEXT-FINISHED PIC 9.
+       01 TEXT-ALPHABET PIC S9(9) COMP-4.
+       01 TEXT-ZCHAR PIC S9(9) COMP-4.
+       01 TEXT-INDEX PIC S9(9) COMP-4.
+       01 TEXT-DIVISOR PIC S9(9) COMP-4.
+       01 TEXT-ESCAPE PIC S9(9) COMP-4.
+       01 ABBREV-INDEX PIC S9(9) COMP-4.
+       01 ABBREV-RETURN PIC S9(9) COMP-4.
+       01 ABBREV-WORD PIC S9(9) COMP-4.
+       01 ABBREV-ZINDEX PIC S9(9) COMP-4.
+       01 OUTPUT-CODE PIC S9(9) COMP-4.
+       01 OUTPUT-CHAR PIC X.
+       01 CHARACTER-INDEX PIC S9(9) COMP-4.
+       01 ALPHABET-CHAR PIC X.
+       01 ALPHABETS.
+          02 LOWER-LETTERS PIC X(26)
+              VALUE 'abcdefghijklmnopqrstuvwxyz'.
+          02 UPPER-LETTERS PIC X(26)
+              VALUE 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.
+          02 PUNCTUATION PIC X(26)
+              VALUE '  0123456789.,!?_#''"/\-:()'.
+       01 ALPHABET-TABLE REDEFINES ALPHABETS.
+          02 ALPHABET-ROW OCCURS 3.
+             03 ALPHABET-LETTER PIC X OCCURS 26.
+       01 NATIVE-ASCII.
+          02 FILLER PIC X(32) VALUE ' !"#$%&''()*+,-./0123456789:;<=>?'.
+          02 FILLER PIC X(32) VALUE '@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_'.
+          02 FILLER PIC X(31) VALUE '`abcdefghijklmnopqrstuvwxyz{|}~'.
+       01 ASCII-TABLE REDEFINES NATIVE-ASCII.
+          02 ASCII-CHAR PIC X OCCURS 95.
+       01 NATIVE-LOOKUP.
+          02 ZSCII-VALUE PIC S9(4) COMP-4 OCCURS 256.
+       01 STATUS-MODE PIC 9.
+       01 STATUS-LINE.
+          02 ROOM-NAME PIC X(47).
+          02 STATUS-SUMMARY PIC X(33).
+       01 STATUS-CHARS REDEFINES STATUS-LINE.
+          02 STATUS-CHAR PIC X OCCURS 80.
+       01 STATUS-LENGTH PIC S9(9) COMP-4.
+       01 STATUS-LEFT PIC -(5)9.
+       01 STATUS-RIGHT PIC -(5)9.
+       01 STATUS-HOUR PIC 99.
+       01 STATUS-MINUTE PIC 99.
+       01 CAPTURING-STATUS PIC 9.
+       01 EDITED-NUMBER PIC -(5)9.
+       01 EDITED-CHARS REDEFINES EDITED-NUMBER.
+          02 NUMBER-CHAR PIC X OCCURS 6.
+       01 NUMBER-INDEX PIC S9(9) COMP-4.
+
+       PROCEDURE DIVISION.
+       MAIN-PROGRAM.
+           PERFORM BUILD-CHARACTER-MAP
+           PERFORM LOAD-STORY
+           MOVE 'O' TO IO-ACTION
+           MOVE SPACES TO IO-BUFFER
+           PERFORM EXCHANGE-IO
+           IF IO-STATUS NOT = '00'
+               MOVE 'Cannot open display' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 1 TO SCREEN-IS-OPEN
+           PERFORM SEED-RANDOM
+           PERFORM RESTART-MACHINE
+           PERFORM EXECUTE-INSTRUCTION UNTIL FINISHED = 1
+           PERFORM FLUSH-OUTPUT
+           MOVE 'X' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           STOP RUN.
+
+       EXCHANGE-IO.
+           CALL 'ZMIO' USING IO-ACTION IO-BUFFER IO-STATUS.
+
+       FATAL-ERROR.
+           MOVE FULL-OP TO DISPLAYED-OP
+           DISPLAY 'ZM400: ' FAULT-TEXT
+               ' at ' INSTRUCTION-PC ' opcode ' DISPLAYED-OP
+           IF SCREEN-IS-OPEN = 1
+               MOVE 'X' TO IO-ACTION
+               PERFORM EXCHANGE-IO
+           END-IF
+           MOVE '!' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           STOP RUN.
+
+       LOAD-STORY.
+           MOVE 'L' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           IF IO-STATUS NOT = '00'
+               MOVE 'Cannot open ZSTORY' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 'R' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           IF IO-STATUS NOT = '00' OR TRANSPORT-TAG NOT = 'Z3HEX1'
+               OR TRANSPORT-SIZE IS NOT NUMERIC
+               MOVE 'Invalid Z3HEX1 story header' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE TRANSPORT-SIZE TO STORY-SIZE
+           IF STORY-SIZE < 64 OR STORY-SIZE > 131072
+               MOVE 'Story size outside Version 3 range' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 0 TO LOAD-INDEX
+           MOVE 1 TO BANK-NUMBER BYTE-INDEX
+           PERFORM LOAD-STORY-RECORD UNTIL LOAD-INDEX >= STORY-SIZE
+           MOVE 'R' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           IF IO-STATUS NOT = '10'
+               MOVE 'Unexpected data after story' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 'C' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           MOVE 0 TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           IF MEMORY-VALUE NOT = 3
+               MOVE 'Only Version 3 story files are supported'
+                   TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 1 TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           DIVIDE MEMORY-VALUE BY 2 GIVING QUOTIENT-VALUE
+           DIVIDE QUOTIENT-VALUE BY 2 GIVING QUOTIENT-VALUE
+               REMAINDER MEMORY-VALUE
+           MOVE MEMORY-VALUE TO STATUS-MODE
+           MOVE 4 TO MEMORY-ADDRESS
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO HIGH-START
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO START-PC
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO DICTIONARY-BASE
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO OBJECTS-BASE
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO GLOBALS-BASE
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO STATIC-START
+           MOVE 24 TO MEMORY-ADDRESS
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO ABBREV-BASE
+           PERFORM HEADER-WORD
+           COMPUTE HEADER-LENGTH = MEMORY-VALUE * 2
+           PERFORM HEADER-WORD
+           MOVE MEMORY-VALUE TO HEADER-CHECKSUM
+           IF HIGH-START < STATIC-START OR HIGH-START >= STORY-SIZE
+               OR STATIC-START < 64 OR START-PC < HIGH-START
+               OR START-PC >= STORY-SIZE
+               OR DICTIONARY-BASE < 64 OR DICTIONARY-BASE >= STORY-SIZE
+               OR OBJECTS-BASE < 64 OR OBJECTS-BASE + 62 > STATIC-START
+               OR GLOBALS-BASE < 64
+               OR GLOBALS-BASE + 480 > STATIC-START
+               OR ABBREV-BASE < 64 OR ABBREV-BASE + 192 > STORY-SIZE
+               OR (HEADER-LENGTH NOT = 0 AND HEADER-LENGTH < 64)
+               OR HEADER-LENGTH > STORY-SIZE
+               MOVE 'Invalid Version 3 header addresses' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           IF HEADER-LENGTH = 0 MOVE STORY-SIZE TO HEADER-LENGTH END-IF
+           MOVE 0 TO CHECKSUM
+           MOVE 1 TO BANK-NUMBER
+           MOVE 65 TO BYTE-INDEX
+           MOVE LOW-VALUES TO HIGH-BYTE
+           PERFORM VARYING CHECKSUM-INDEX FROM 65 BY 1
+               UNTIL CHECKSUM-INDEX > HEADER-LENGTH
+               PERFORM FETCH-MEMORY-CELL
+               ADD RAW-SIGNED TO CHECKSUM
+               PERFORM ADVANCE-MEMORY
+           END-PERFORM
+           DIVIDE CHECKSUM BY 65536 GIVING QUOTIENT-VALUE
+               REMAINDER CHECKSUM
+           MOVE STORY-RELEASE TO SAVE-RELEASE
+           MOVE STORY-SERIAL TO SAVE-SERIAL
+           MOVE STORY-SIZE-AND-SUM TO SAVE-SIZE-AND-SUM
+           MOVE STORY-STATIC TO SAVE-STATIC
+           MOVE STORY-BANK-1 TO ORIGINAL-BANK-1
+           MOVE STORY-BANK-2 TO ORIGINAL-BANK-2
+           MOVE STORY-BANK-3 TO ORIGINAL-BANK-3
+           MOVE STORY-BANK-4 TO ORIGINAL-BANK-4
+           MOVE STORY-LOW-5 TO ORIGINAL-BANK-5
+           COMPUTE SAVE-COUNT = 226 + (STATIC-START + 79) / 80
+           COMPUTE SAVE-FOOTER-INDEX = SAVE-COUNT + 1.
+
+       LOAD-STORY-RECORD.
+           MOVE 'R' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           IF IO-STATUS NOT = '00'
+               MOVE 'Truncated story data' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 1 TO RECORD-INDEX
+           PERFORM UNTIL RECORD-INDEX > 80 OR LOAD-INDEX >= STORY-SIZE
+               MOVE IO-CHAR(RECORD-INDEX) TO ALPHABET-CHAR
+               PERFORM DECODE-HEX
+               COMPUTE HEX-HIGH = HEX-VALUE * 16
+               ADD 1 TO RECORD-INDEX
+               MOVE IO-CHAR(RECORD-INDEX) TO ALPHABET-CHAR
+               PERFORM DECODE-HEX
+               COMPUTE MEMORY-VALUE = HEX-HIGH + HEX-VALUE
+               MOVE MEMORY-VALUE TO RAW-SIGNED
+               ADD 1 TO LOAD-INDEX RECORD-INDEX
+               PERFORM PUT-MEMORY-CELL
+               PERFORM ADVANCE-MEMORY
+           END-PERFORM.
+
+       DECODE-HEX.
+           PERFORM NATIVE-TO-ASCII
+           IF OUTPUT-CODE >= 48 AND OUTPUT-CODE <= 57
+               COMPUTE HEX-VALUE = OUTPUT-CODE - 48
+           ELSE
+           IF OUTPUT-CODE >= 65 AND OUTPUT-CODE <= 70
+               COMPUTE HEX-VALUE = OUTPUT-CODE - 55
+           ELSE
+               MOVE 'Invalid hex digit in story record'
+                   TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF END-IF.
+
+       RESTART-MACHINE.
+           MOVE ORIGINAL-BANK-1 TO STORY-BANK-1
+           MOVE ORIGINAL-BANK-2 TO STORY-BANK-2
+           MOVE ORIGINAL-BANK-3 TO STORY-BANK-3
+           MOVE ORIGINAL-BANK-4 TO STORY-BANK-4
+           MOVE ORIGINAL-BANK-5 TO STORY-LOW-5
+           MOVE START-PC TO PC
+           MOVE 0 TO SP FRAME-DEPTH CAPTURING-STATUS STREAM-TABLE
+               STREAM-COUNT OUTPUT-LENGTH CURRENT-WINDOW UPPER-LINES
+               UPPER-LINE-NUMBER
+           MOVE 1 TO STREAM-SCREEN
+           MOVE SPACES TO OUTPUT-LINE STATUS-LINE
+      * Set the split-screen availability bit, clear transcript flag.
+           MOVE 1 TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO BIT-A
+           MOVE 143 TO BIT-B
+           MOVE 'A' TO BIT-OPERATION
+           PERFORM COMBINE-BITS
+           MOVE BIT-RESULT TO BIT-A
+           MOVE 32 TO BIT-B
+           MOVE 'O' TO BIT-OPERATION
+           PERFORM COMBINE-BITS
+           MOVE BIT-RESULT TO MEMORY-VALUE
+           PERFORM WRITE-BYTE
+           MOVE 17 TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           DIVIDE MEMORY-VALUE BY 2 GIVING QUOTIENT-VALUE
+               REMAINDER REMAINDER-VALUE
+           SUBTRACT REMAINDER-VALUE FROM MEMORY-VALUE
+           PERFORM WRITE-BYTE
+           MOVE 'K' TO IO-ACTION
+           PERFORM EXCHANGE-IO.
+
+       CHECK-READ-ADDRESS.
+           IF MEMORY-ADDRESS < 0 OR MEMORY-ADDRESS >= STORY-SIZE
+               MOVE 'Story read outside memory' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           PERFORM LOCATE-MEMORY.
+
+       LOCATE-MEMORY.
+           DIVIDE MEMORY-ADDRESS BY 16000 GIVING BANK-NUMBER
+               REMAINDER BYTE-INDEX
+           ADD 1 TO BANK-NUMBER BYTE-INDEX.
+
+       ADVANCE-MEMORY.
+           IF BYTE-INDEX = 16000
+               MOVE 1 TO BYTE-INDEX
+               ADD 1 TO BANK-NUMBER
+           ELSE
+               ADD 1 TO BYTE-INDEX
+           END-IF.
+
+       FETCH-MEMORY-CELL.
+           IF BANK-NUMBER = 1
+               MOVE STORY-BYTE-1(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 2
+               MOVE STORY-BYTE-2(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 3
+               MOVE STORY-BYTE-3(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 4
+               MOVE STORY-BYTE-4(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 5
+               MOVE STORY-BYTE-5(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 6
+               MOVE STORY-BYTE-6(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 7
+               MOVE STORY-BYTE-7(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+           IF BANK-NUMBER = 8
+               MOVE STORY-BYTE-8(BYTE-INDEX) TO LOW-BYTE
+           ELSE
+               MOVE STORY-BYTE-9(BYTE-INDEX) TO LOW-BYTE
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF.
+
+       PUT-MEMORY-CELL.
+           IF BANK-NUMBER = 1
+               MOVE LOW-BYTE TO STORY-BYTE-1(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 2
+               MOVE LOW-BYTE TO STORY-BYTE-2(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 3
+               MOVE LOW-BYTE TO STORY-BYTE-3(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 4
+               MOVE LOW-BYTE TO STORY-BYTE-4(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 5
+               MOVE LOW-BYTE TO STORY-BYTE-5(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 6
+               MOVE LOW-BYTE TO STORY-BYTE-6(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 7
+               MOVE LOW-BYTE TO STORY-BYTE-7(BYTE-INDEX)
+           ELSE
+           IF BANK-NUMBER = 8
+               MOVE LOW-BYTE TO STORY-BYTE-8(BYTE-INDEX)
+           ELSE
+               MOVE LOW-BYTE TO STORY-BYTE-9(BYTE-INDEX)
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF.
+
+       READ-BYTE.
+           PERFORM CHECK-READ-ADDRESS
+           MOVE LOW-VALUES TO HIGH-BYTE
+           PERFORM FETCH-MEMORY-CELL
+           MOVE RAW-SIGNED TO MEMORY-VALUE.
+
+       READ-WORD.
+           PERFORM CHECK-READ-ADDRESS
+           IF MEMORY-ADDRESS + 1 >= STORY-SIZE
+               MOVE 'Truncated word in story memory' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE LOW-VALUES TO HIGH-BYTE
+           PERFORM FETCH-MEMORY-CELL
+           MOVE RAW-SIGNED TO WORD-HIGH
+           PERFORM ADVANCE-MEMORY
+           PERFORM FETCH-MEMORY-CELL
+           COMPUTE MEMORY-VALUE = WORD-HIGH * 256 + RAW-SIGNED.
+
+       HEADER-WORD.
+           PERFORM READ-WORD
+           ADD 2 TO MEMORY-ADDRESS.
+
+       CHECK-WRITE-ADDRESS.
+           IF MEMORY-ADDRESS < 0 OR MEMORY-ADDRESS >= STATIC-START
+               MOVE 'Story write outside dynamic memory' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           PERFORM LOCATE-MEMORY.
+
+       WRITE-BYTE.
+           PERFORM CHECK-WRITE-ADDRESS
+           DIVIDE MEMORY-VALUE BY 256 GIVING QUOTIENT-VALUE
+               REMAINDER REMAINDER-VALUE
+           MOVE REMAINDER-VALUE TO RAW-SIGNED
+           PERFORM PUT-MEMORY-CELL.
+
+       WRITE-WORD.
+           PERFORM CHECK-WRITE-ADDRESS
+           IF MEMORY-ADDRESS + 1 >= STATIC-START
+               MOVE 'Word crosses dynamic memory boundary' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           DIVIDE MEMORY-VALUE BY 256 GIVING WORD-HIGH
+               REMAINDER REMAINDER-VALUE
+           MOVE WORD-HIGH TO RAW-SIGNED
+           PERFORM PUT-MEMORY-CELL
+           PERFORM ADVANCE-MEMORY
+           MOVE REMAINDER-VALUE TO RAW-SIGNED
+           PERFORM PUT-MEMORY-CELL
+           IF MEMORY-ADDRESS = 16
+               MOVE 17 TO MEMORY-ADDRESS
+               PERFORM CLEAR-TRANSCRIPT-FLAG
+           END-IF.
+
+       CLEAR-TRANSCRIPT-FLAG.
+           PERFORM READ-BYTE
+           DIVIDE MEMORY-VALUE BY 2 GIVING QUOTIENT-VALUE
+               REMAINDER REMAINDER-VALUE
+           SUBTRACT REMAINDER-VALUE FROM MEMORY-VALUE
+           PERFORM WRITE-BYTE.
+
+       NEXT-BYTE.
+           MOVE PC TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           ADD 1 TO PC.
+
+       NEXT-WORD.
+           MOVE PC TO MEMORY-ADDRESS
+           PERFORM READ-WORD
+           ADD 2 TO PC.
+
+       EXECUTE-INSTRUCTION.
+           MOVE PC TO INSTRUCTION-PC
+           PERFORM NEXT-BYTE
+           MOVE MEMORY-VALUE TO FULL-OP OPCODE
+           MOVE 0 TO OPERAND-COUNT INDIRECT-ACCESS
+           IF OPCODE < 128
+               PERFORM DECODE-LONG
+           ELSE
+           IF OPCODE < 176
+               PERFORM DECODE-SHORT
+           ELSE
+           IF OPCODE < 192
+               MOVE 0 TO OP-FORM
+               SUBTRACT 176 FROM OPCODE
+           ELSE
+               PERFORM DECODE-VARIABLE
+           END-IF END-IF END-IF
+           IF ZERO-OP
+               PERFORM EXECUTE-ZERO
+           ELSE
+           IF ONE-OP
+               PERFORM EXECUTE-ONE
+           ELSE
+           IF TWO-OP
+               PERFORM EXECUTE-TWO
+           ELSE
+           IF VARIABLE-OP
+               PERFORM EXECUTE-VAR
+           END-IF END-IF END-IF END-IF.
+
+       DECODE-LONG.
+           MOVE 2 TO OP-FORM
+           DIVIDE OPCODE BY 64 GIVING QUOTIENT-VALUE
+               REMAINDER OPCODE
+           COMPUTE OPERAND-TYPE = QUOTIENT-VALUE + 1
+           DIVIDE OPCODE BY 32 GIVING TYPE-BYTE REMAINDER OPCODE
+           PERFORM READ-OPERAND
+           COMPUTE OPERAND-TYPE = TYPE-BYTE + 1
+           PERFORM READ-OPERAND.
+
+       DECODE-SHORT.
+           MOVE 1 TO OP-FORM
+           SUBTRACT 128 FROM OPCODE
+           DIVIDE OPCODE BY 16 GIVING OPERAND-TYPE REMAINDER OPCODE
+           PERFORM READ-OPERAND.
+
+       DECODE-VARIABLE.
+           MOVE 3 TO OP-FORM
+           IF OPCODE < 224 MOVE 2 TO OP-FORM END-IF
+           DIVIDE OPCODE BY 32 GIVING QUOTIENT-VALUE REMAINDER OPCODE
+           PERFORM NEXT-BYTE
+           MOVE MEMORY-VALUE TO TYPE-BYTE
+           MOVE 64 TO COUNT-INDEX
+           PERFORM UNTIL COUNT-INDEX = 0
+               DIVIDE TYPE-BYTE BY COUNT-INDEX GIVING OPERAND-TYPE
+                   REMAINDER TYPE-BYTE
+               IF OPERAND-TYPE = 3
+                   MOVE 0 TO COUNT-INDEX
+               ELSE
+                   PERFORM READ-OPERAND
+                   DIVIDE 4 INTO COUNT-INDEX
+               END-IF
+           END-PERFORM.
+
+       READ-OPERAND.
+           ADD 1 TO OPERAND-COUNT
+           IF OPERAND-TYPE = 0
+               PERFORM NEXT-WORD
+           ELSE
+               PERFORM NEXT-BYTE
+               IF OPERAND-TYPE = 2
+                   MOVE MEMORY-VALUE TO VAR-NUMBER
+                   PERFORM READ-VAR
+                   MOVE VAR-VALUE TO MEMORY-VALUE
+               END-IF
+           END-IF
+           MOVE MEMORY-VALUE TO OPERAND-WORD(OPERAND-COUNT).
+
+       VALIDATE-VAR.
+           IF VAR-NUMBER < 0 OR VAR-NUMBER > 255
+               MOVE 'Invalid variable number' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           IF VAR-NUMBER > 0 AND VAR-NUMBER < 16
+               IF FRAME-DEPTH = 0
+                   MOVE 'Local variable outside a routine' TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+               IF VAR-NUMBER > LOCAL-COUNT(FRAME-DEPTH)
+                   MOVE 'Undeclared local variable' TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+           END-IF.
+
+       STACK-FLOOR.
+           MOVE 0 TO STACK-MINIMUM
+           IF FRAME-DEPTH > 0
+               MOVE STACK-BASE(FRAME-DEPTH) TO STACK-MINIMUM
+           END-IF
+           IF SP <= STACK-MINIMUM
+               MOVE 'Evaluation stack underflow' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF.
+
+       READ-VAR.
+           PERFORM VALIDATE-VAR
+           IF VAR-NUMBER = 0
+               PERFORM STACK-FLOOR
+               MOVE STACK-WORD(SP) TO VAR-VALUE
+               IF INDIRECT-ACCESS = 0 SUBTRACT 1 FROM SP END-IF
+           ELSE
+           IF VAR-NUMBER < 16
+               MOVE LOCAL-WORD(FRAME-DEPTH, VAR-NUMBER)
+                   TO VAR-VALUE
+           ELSE
+               COMPUTE MEMORY-ADDRESS =
+                   GLOBALS-BASE + 2 * (VAR-NUMBER - 16)
+               PERFORM READ-WORD
+               MOVE MEMORY-VALUE TO VAR-VALUE
+           END-IF END-IF.
+
+       WRITE-VAR.
+           PERFORM VALIDATE-VAR
+           IF VAR-NUMBER = 0
+               IF INDIRECT-ACCESS = 0
+                   PERFORM PUSH-STACK
+               ELSE
+                   PERFORM STACK-FLOOR
+                   MOVE VAR-VALUE TO STACK-WORD(SP)
+               END-IF
+           ELSE
+           IF VAR-NUMBER < 16
+               MOVE VAR-VALUE TO LOCAL-WORD(FRAME-DEPTH, VAR-NUMBER)
+           ELSE
+               COMPUTE MEMORY-ADDRESS =
+                   GLOBALS-BASE + 2 * (VAR-NUMBER - 16)
+               MOVE VAR-VALUE TO MEMORY-VALUE
+               PERFORM WRITE-WORD
+           END-IF END-IF.
+
+       PUSH-STACK.
+           IF SP >= 2048
+               MOVE 'Evaluation stack overflow' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           ADD 1 TO SP
+           MOVE VAR-VALUE TO STACK-WORD(SP).
+
+       STORE-RESULT.
+           PERFORM NEXT-BYTE
+           MOVE MEMORY-VALUE TO VAR-NUMBER
+           MOVE RESULT-WORD TO VAR-VALUE
+           MOVE 0 TO INDIRECT-ACCESS
+           PERFORM WRITE-VAR.
+
+       TAKE-BRANCH.
+           PERFORM NEXT-BYTE
+           DIVIDE MEMORY-VALUE BY 128 GIVING BRANCH-SENSE
+               REMAINDER BRANCH-OFFSET
+           IF BRANCH-OFFSET >= 64
+               SUBTRACT 64 FROM BRANCH-OFFSET
+           ELSE
+               IF BRANCH-OFFSET >= 32
+                   SUBTRACT 64 FROM BRANCH-OFFSET
+               END-IF
+               PERFORM NEXT-BYTE
+               COMPUTE BRANCH-OFFSET = BRANCH-OFFSET * 256
+                   + MEMORY-VALUE
+           END-IF
+           IF BRANCH-TEST = BRANCH-SENSE
+               IF BRANCH-OFFSET = 0 OR BRANCH-OFFSET = 1
+                   MOVE BRANCH-OFFSET TO RESULT-WORD
+                   PERFORM RETURN-FROM-ROUTINE
+               ELSE
+                   COMPUTE PC = PC + BRANCH-OFFSET - 2
+               END-IF
+           END-IF.
+
+       CALL-ROUTINE.
+           COMPUTE ROUTINE-ADDRESS = OPERAND-1 * 2
+           PERFORM NEXT-BYTE
+           MOVE MEMORY-VALUE TO ROUTINE-RETURN
+           IF ROUTINE-ADDRESS = 0
+               MOVE ROUTINE-RETURN TO VAR-NUMBER
+               MOVE 0 TO VAR-VALUE
+               PERFORM WRITE-VAR
+           ELSE
+               IF FRAME-DEPTH >= 128
+                   MOVE 'Routine nesting limit reached' TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+               ADD 1 TO FRAME-DEPTH
+               MOVE PC TO RETURN-PC(FRAME-DEPTH)
+               MOVE SP TO STACK-BASE(FRAME-DEPTH)
+               MOVE ROUTINE-RETURN TO RETURN-VAR(FRAME-DEPTH)
+               MOVE ROUTINE-ADDRESS TO PC
+               PERFORM NEXT-BYTE
+               IF MEMORY-VALUE > 15
+                   MOVE 'Routine declares too many locals' TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+               MOVE MEMORY-VALUE TO LOCAL-COUNT(FRAME-DEPTH)
+               PERFORM VARYING LOCAL-INDEX FROM 1 BY 1
+                   UNTIL LOCAL-INDEX > LOCAL-COUNT(FRAME-DEPTH)
+                   PERFORM NEXT-WORD
+                   IF LOCAL-INDEX < OPERAND-COUNT
+                       COMPUTE ROUTINE-RETURN = LOCAL-INDEX + 1
+                       MOVE OPERAND-WORD(ROUTINE-RETURN) TO MEMORY-VALUE
+                   END-IF
+                   MOVE MEMORY-VALUE TO
+                       LOCAL-WORD(FRAME-DEPTH, LOCAL-INDEX)
+               END-PERFORM
+           END-IF.
+
+       RETURN-FROM-ROUTINE.
+           IF FRAME-DEPTH = 0
+               MOVE 1 TO FINISHED
+           ELSE
+               MOVE RETURN-PC(FRAME-DEPTH) TO PC
+               MOVE STACK-BASE(FRAME-DEPTH) TO SP
+               MOVE RETURN-VAR(FRAME-DEPTH) TO VAR-NUMBER
+               SUBTRACT 1 FROM FRAME-DEPTH
+               MOVE RESULT-WORD TO VAR-VALUE
+               MOVE 0 TO INDIRECT-ACCESS
+               PERFORM WRITE-VAR
+           END-IF.
+
+       SIGNED-OPERANDS.
+           MOVE OPERAND-1 TO SIGNED-A
+           MOVE OPERAND-2 TO SIGNED-B
+           IF SIGNED-A > 32767 SUBTRACT 65536 FROM SIGNED-A END-IF
+           IF SIGNED-B > 32767 SUBTRACT 65536 FROM SIGNED-B END-IF.
+
+       NORMALIZE-WORD.
+           DIVIDE ARITHMETIC-RESULT BY 65536
+               GIVING QUOTIENT-VALUE REMAINDER RESULT-WORD
+           IF RESULT-WORD < 0 ADD 65536 TO RESULT-WORD END-IF.
+
+       COMBINE-BITS.
+           MOVE 0 TO BIT-RESULT
+           MOVE 1 TO BIT-PLACE
+           PERFORM UNTIL BIT-A = 0 AND BIT-B = 0
+               DIVIDE BIT-A BY 2 GIVING BIT-A REMAINDER BIT-1
+               DIVIDE BIT-B BY 2 GIVING BIT-B REMAINDER BIT-2
+               IF (BIT-OPERATION = 'A' AND BIT-1 = 1 AND BIT-2 = 1)
+                   OR (BIT-OPERATION = 'O' AND
+                       (BIT-1 = 1 OR BIT-2 = 1))
+                   ADD BIT-PLACE TO BIT-RESULT
+               END-IF
+               MULTIPLY 2 BY BIT-PLACE
+           END-PERFORM.
+
+       ILLEGAL-OPCODE.
+           MOVE 'Unsupported or illegal Version 3 opcode' TO FAULT-TEXT
+           PERFORM FATAL-ERROR.
+
+       EXECUTE-ZERO.
+           IF OPCODE = 0
+               MOVE 1 TO RESULT-WORD
+               PERFORM RETURN-FROM-ROUTINE
+           ELSE
+           IF OPCODE = 1
+               MOVE 0 TO RESULT-WORD
+               PERFORM RETURN-FROM-ROUTINE
+           ELSE
+           IF OPCODE = 2 OR OPCODE = 3
+               MOVE PC TO TEXT-ADDRESS
+               PERFORM DECODE-TEXT
+               MOVE TEXT-ADDRESS TO PC
+               IF OPCODE = 3
+                   PERFORM PRINT-NEWLINE
+                   MOVE 1 TO RESULT-WORD
+                   PERFORM RETURN-FROM-ROUTINE
+               END-IF
+           ELSE
+           IF OPCODE = 4
+               CONTINUE
+           ELSE
+           IF OPCODE = 5
+               PERFORM WRITE-SAVE
+               PERFORM TAKE-BRANCH
+           ELSE
+           IF OPCODE = 6
+               PERFORM READ-SAVE
+               PERFORM TAKE-BRANCH
+           ELSE
+           IF OPCODE = 7
+               PERFORM SEED-RANDOM
+               PERFORM RESTART-MACHINE
+           ELSE
+           IF OPCODE = 8
+               PERFORM STACK-FLOOR
+               MOVE STACK-WORD(SP) TO RESULT-WORD
+               PERFORM RETURN-FROM-ROUTINE
+           ELSE
+           IF OPCODE = 9
+               PERFORM STACK-FLOOR
+               SUBTRACT 1 FROM SP
+           ELSE
+           IF OPCODE = 10
+               MOVE 1 TO FINISHED
+           ELSE
+           IF OPCODE = 11
+               PERFORM PRINT-NEWLINE
+           ELSE
+           IF OPCODE = 12
+               PERFORM SHOW-STATUS
+           ELSE
+           IF OPCODE = 13
+               MOVE 0 TO BRANCH-TEST
+               IF CHECKSUM = HEADER-CHECKSUM
+                   MOVE 1 TO BRANCH-TEST
+               END-IF
+               PERFORM TAKE-BRANCH
+           ELSE
+               PERFORM ILLEGAL-OPCODE
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF.
+
+       EXECUTE-ONE.
+           MOVE OPERAND-1 TO OBJECT-NUMBER
+           IF OPCODE = 0
+               MOVE 0 TO BRANCH-TEST
+               IF OPERAND-1 = 0 MOVE 1 TO BRANCH-TEST END-IF
+               PERFORM TAKE-BRANCH
+           ELSE
+           IF OPCODE = 1 OR OPCODE = 2 OR OPCODE = 3
+               PERFORM GET-OBJECT-LINK
+           ELSE
+           IF OPCODE = 4
+               MOVE 0 TO RESULT-WORD
+               IF OPERAND-1 NOT = 0
+                   COMPUTE MEMORY-ADDRESS = OPERAND-1 - 1
+                   PERFORM DECODE-PROPERTY-HEADER
+                   MOVE PROPERTY-SIZE TO RESULT-WORD
+               END-IF
+               PERFORM STORE-RESULT
+           ELSE
+           IF OPCODE = 5 OR OPCODE = 6
+               MOVE 1 TO INDIRECT-ACCESS
+               MOVE OPERAND-1 TO VAR-NUMBER
+               PERFORM READ-VAR
+               IF OPCODE = 5
+                   COMPUTE ARITHMETIC-RESULT = VAR-VALUE + 1
+               ELSE
+                   COMPUTE ARITHMETIC-RESULT = VAR-VALUE - 1
+               END-IF
+               PERFORM NORMALIZE-WORD
+               MOVE RESULT-WORD TO VAR-VALUE
+               PERFORM WRITE-VAR
+           ELSE
+           IF OPCODE = 7
+               MOVE OPERAND-1 TO TEXT-ADDRESS
+               PERFORM DECODE-TEXT
+           ELSE
+           IF OPCODE = 9
+               PERFORM UNLINK-OBJECT
+           ELSE
+           IF OPCODE = 10
+               PERFORM PRINT-OBJECT
+           ELSE
+           IF OPCODE = 11
+               MOVE OPERAND-1 TO RESULT-WORD
+               PERFORM RETURN-FROM-ROUTINE
+           ELSE
+           IF OPCODE = 12
+               PERFORM SIGNED-OPERANDS
+               COMPUTE PC = PC + SIGNED-A - 2
+           ELSE
+           IF OPCODE = 13
+               COMPUTE TEXT-ADDRESS = OPERAND-1 * 2
+               PERFORM DECODE-TEXT
+           ELSE
+           IF OPCODE = 14
+               MOVE 1 TO INDIRECT-ACCESS
+               MOVE OPERAND-1 TO VAR-NUMBER
+               PERFORM READ-VAR
+               MOVE VAR-VALUE TO RESULT-WORD
+               PERFORM STORE-RESULT
+           ELSE
+           IF OPCODE = 15
+               COMPUTE RESULT-WORD = 65535 - OPERAND-1
+               PERFORM STORE-RESULT
+           ELSE
+               PERFORM ILLEGAL-OPCODE
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF END-IF END-IF END-IF.
+
+       EXECUTE-TWO.
+           IF OPERAND-COUNT < 2 PERFORM ILLEGAL-OPCODE END-IF
+           MOVE OPERAND-1 TO OBJECT-NUMBER
+           MOVE OPERAND-2 TO PROPERTY-WANTED
+           IF OPCODE = 1
+               MOVE 0 TO BRANCH-TEST
+               PERFORM VARYING COUNT-INDEX FROM 2 BY 1
+                   UNTIL COUNT-INDEX > OPERAND-COUNT
+                   IF OPERAND-1 = OPERAND-WORD(COUNT-INDEX)
+                       MOVE 1 TO BRANCH-TEST
+                   END-IF
+               END-PERFORM
+               PERFORM TAKE-BRANCH
+           ELSE
+           IF OPCODE = 2 OR OPCODE = 3 OR OPCODE = 4 OR OPCODE = 5
+               PERFORM COMPARE-WORDS
+           ELSE
+           IF OPCODE = 6
+               MOVE 0 TO BRANCH-TEST
+               IF OBJECT-NUMBER NOT = 0
+                   PERFORM LOCATE-OBJECT
+                   COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 4
+                   PERFORM READ-BYTE
+                   IF MEMORY-VALUE = OPERAND-2
+                       MOVE 1 TO BRANCH-TEST
+                   END-IF
+               END-IF
+               PERFORM TAKE-BRANCH
+           ELSE
+           IF OPCODE = 7 OR OPCODE = 8 OR OPCODE = 9
+               PERFORM EXECUTE-BITWISE
+           ELSE
+           IF OPCODE = 10 OR OPCODE = 11 OR OPCODE = 12
+               PERFORM ATTRIBUTE-OP
+           ELSE
+           IF OPCODE = 13
+               MOVE 1 TO INDIRECT-ACCESS
+               MOVE OPERAND-1 TO VAR-NUMBER
+               MOVE OPERAND-2 TO VAR-VALUE
+               PERFORM WRITE-VAR
+           ELSE
+           IF OPCODE = 14
+               PERFORM INSERT-OBJECT
+           ELSE
+           IF OPCODE = 15
+               COMPUTE MEMORY-ADDRESS = OPERAND-1 + 2 * OPERAND-2
+               PERFORM WRAP-ADDRESS
+               PERFORM READ-WORD
+               MOVE MEMORY-VALUE TO RESULT-WORD
+               PERFORM STORE-RESULT
+           ELSE
+           IF OPCODE = 16
+               COMPUTE MEMORY-ADDRESS = OPERAND-1 + OPERAND-2
+               PERFORM WRAP-ADDRESS
+               PERFORM READ-BYTE
+               MOVE MEMORY-VALUE TO RESULT-WORD
+               PERFORM STORE-RESULT
+           ELSE
+           IF OPCODE = 17 OR OPCODE = 18 OR OPCODE = 19
+               PERFORM PROPERTY-OP
+           ELSE
+           IF OPCODE = 20
+               OR OPCODE = 21
+               OR OPCODE = 22
+               OR OPCODE = 23
+               OR OPCODE = 24
+               PERFORM COMPUTE-ARITHMETIC
+           ELSE
+               PERFORM ILLEGAL-OPCODE
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF END-IF END-IF.
+
+       COMPARE-WORDS.
+           PERFORM SIGNED-OPERANDS
+           IF OPCODE = 4 OR OPCODE = 5
+               MOVE 1 TO INDIRECT-ACCESS
+               MOVE OPERAND-1 TO VAR-NUMBER
+               PERFORM READ-VAR
+               IF OPCODE = 4
+                   COMPUTE ARITHMETIC-RESULT = VAR-VALUE - 1
+               ELSE
+                   COMPUTE ARITHMETIC-RESULT = VAR-VALUE + 1
+               END-IF
+               PERFORM NORMALIZE-WORD
+               MOVE RESULT-WORD TO VAR-VALUE SIGNED-A
+               PERFORM WRITE-VAR
+               IF SIGNED-A > 32767
+                   SUBTRACT 65536 FROM SIGNED-A
+               END-IF
+           END-IF
+           MOVE 0 TO BRANCH-TEST
+           IF ((OPCODE = 2 OR OPCODE = 4) AND SIGNED-A < SIGNED-B)
+               OR ((OPCODE = 3 OR OPCODE = 5) AND SIGNED-A > SIGNED-B)
+               MOVE 1 TO BRANCH-TEST
+           END-IF
+           PERFORM TAKE-BRANCH.
+
+       EXECUTE-BITWISE.
+           MOVE OPERAND-1 TO BIT-A
+           MOVE OPERAND-2 TO BIT-B
+           MOVE 'A' TO BIT-OPERATION
+           IF OPCODE = 8 MOVE 'O' TO BIT-OPERATION END-IF
+           PERFORM COMBINE-BITS
+           IF OPCODE = 7
+               MOVE 0 TO BRANCH-TEST
+               IF BIT-RESULT = OPERAND-2 MOVE 1 TO BRANCH-TEST END-IF
+               PERFORM TAKE-BRANCH
+           ELSE
+               MOVE BIT-RESULT TO RESULT-WORD
+               PERFORM STORE-RESULT
+           END-IF.
+
+       COMPUTE-ARITHMETIC.
+           PERFORM SIGNED-OPERANDS
+           IF (OPCODE = 23 OR OPCODE = 24) AND SIGNED-B = 0
+               MOVE 'Division by zero' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           IF OPCODE = 20
+               COMPUTE ARITHMETIC-RESULT = SIGNED-A + SIGNED-B
+           ELSE
+           IF OPCODE = 21
+               COMPUTE ARITHMETIC-RESULT = SIGNED-A - SIGNED-B
+           ELSE
+           IF OPCODE = 22
+               COMPUTE ARITHMETIC-RESULT = SIGNED-A * SIGNED-B
+           ELSE
+           IF OPCODE = 23
+               DIVIDE SIGNED-A BY SIGNED-B
+               GIVING ARITHMETIC-RESULT
+           ELSE
+           IF OPCODE = 24
+               DIVIDE SIGNED-A BY SIGNED-B
+               GIVING QUOTIENT-VALUE REMAINDER ARITHMETIC-RESULT
+           END-IF END-IF END-IF END-IF END-IF
+           PERFORM NORMALIZE-WORD
+           PERFORM STORE-RESULT.
+
+       WRAP-ADDRESS.
+           DIVIDE MEMORY-ADDRESS BY 65536 GIVING QUOTIENT-VALUE
+               REMAINDER MEMORY-ADDRESS.
+
+       EXECUTE-VAR.
+           IF OPCODE = 0
+               PERFORM CALL-ROUTINE
+           ELSE
+           IF OPCODE = 1
+               COMPUTE MEMORY-ADDRESS = OPERAND-1 + 2 * OPERAND-2
+               PERFORM WRAP-ADDRESS
+               MOVE OPERAND-3 TO MEMORY-VALUE
+               PERFORM WRITE-WORD
+           ELSE
+           IF OPCODE = 2
+               COMPUTE MEMORY-ADDRESS = OPERAND-1 + OPERAND-2
+               PERFORM WRAP-ADDRESS
+               MOVE OPERAND-3 TO MEMORY-VALUE
+               IF MEMORY-ADDRESS = 17
+                   PERFORM WRITE-BYTE
+                   PERFORM CLEAR-TRANSCRIPT-FLAG
+               ELSE
+                   PERFORM WRITE-BYTE
+               END-IF
+           ELSE
+           IF OPCODE = 3
+               PERFORM PUT-PROPERTY
+           ELSE
+           IF OPCODE = 4
+               PERFORM READ-COMMAND
+           ELSE
+           IF OPCODE = 5
+               MOVE OPERAND-1 TO OUTPUT-CODE
+               PERFORM EMIT-CODE
+           ELSE
+           IF OPCODE = 6
+               PERFORM PRINT-NUMBER
+           ELSE
+           IF OPCODE = 7
+               PERFORM GENERATE-RANDOM
+           ELSE
+           IF OPCODE = 8
+               MOVE OPERAND-1 TO VAR-VALUE
+               PERFORM PUSH-STACK
+           ELSE
+           IF OPCODE = 9
+               PERFORM STACK-FLOOR
+               MOVE STACK-WORD(SP) TO VAR-VALUE
+               SUBTRACT 1 FROM SP
+               MOVE OPERAND-1 TO VAR-NUMBER
+               MOVE 1 TO INDIRECT-ACCESS
+               PERFORM WRITE-VAR
+           ELSE
+           IF OPCODE = 10
+               PERFORM SPLIT-WINDOW
+           ELSE
+           IF OPCODE = 11
+               PERFORM SELECT-WINDOW
+           ELSE
+           IF OPCODE = 19
+               PERFORM SET-OUTPUT-STREAM
+           ELSE
+           IF OPCODE = 20
+               CONTINUE
+           ELSE
+           IF OPCODE = 21
+               CONTINUE
+           ELSE
+               PERFORM ILLEGAL-OPCODE
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF END-IF.
+
+       SEED-RANDOM.
+           ACCEPT USABLE-DATE FROM DATE
+           ACCEPT USABLE-TIME FROM TIME
+           COMPUTE RANDOM-STATE = 1 + USABLE-DATE + USABLE-TIME
+           MOVE 0 TO RANDOM-CYCLE RANDOM-POSITION.
+
+       GENERATE-RANDOM.
+           PERFORM SIGNED-OPERANDS
+           MOVE 0 TO RESULT-WORD
+           IF SIGNED-A = 0
+               PERFORM SEED-RANDOM
+           ELSE
+           IF SIGNED-A < 0
+               COMPUTE RANDOM-STATE = 0 - SIGNED-A
+               MOVE 0 TO RANDOM-CYCLE RANDOM-POSITION
+               IF RANDOM-STATE < 1000
+                   MOVE RANDOM-STATE TO RANDOM-CYCLE
+               END-IF
+           ELSE
+               IF RANDOM-CYCLE > 0
+                   MOVE RANDOM-POSITION TO RANDOM-STATE
+                   ADD 1 TO RANDOM-POSITION
+                   IF RANDOM-POSITION = RANDOM-CYCLE
+                       MOVE 0 TO RANDOM-POSITION
+                   END-IF
+               ELSE
+                   COMPUTE ARITHMETIC-RESULT =
+                       RANDOM-STATE * 48271
+                   DIVIDE ARITHMETIC-RESULT BY 999999937
+                       GIVING QUOTIENT-VALUE REMAINDER RANDOM-STATE
+               END-IF
+               DIVIDE RANDOM-STATE BY SIGNED-A
+                   GIVING QUOTIENT-VALUE REMAINDER RESULT-WORD
+               ADD 1 TO RESULT-WORD
+           END-IF END-IF
+           PERFORM STORE-RESULT.
+
+       LOCATE-OBJECT.
+           IF OBJECT-NUMBER < 1 OR OBJECT-NUMBER > 255
+               MOVE 'Invalid object number' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           COMPUTE OBJECT-ADDRESS = OBJECTS-BASE + 62
+               + 9 * (OBJECT-NUMBER - 1)
+           COMPUTE MEMORY-ADDRESS = OBJECTS-BASE + 69
+           PERFORM READ-WORD
+           IF OBJECT-ADDRESS + 9 > MEMORY-VALUE
+               OR OBJECT-ADDRESS + 9 > STATIC-START
+               MOVE 'Object outside object table' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF.
+
+       GET-OBJECT-LINK.
+           MOVE 0 TO RESULT-WORD
+           IF OBJECT-NUMBER NOT = 0
+               PERFORM LOCATE-OBJECT
+               IF OPCODE = 1
+                   COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 5
+               ELSE
+               IF OPCODE = 2
+                   COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 6
+               ELSE
+               IF OPCODE = 3
+                   COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 4
+               END-IF END-IF END-IF
+               PERFORM READ-BYTE
+               MOVE MEMORY-VALUE TO RESULT-WORD
+           END-IF
+           MOVE 0 TO BRANCH-TEST
+           IF RESULT-WORD NOT = 0 MOVE 1 TO BRANCH-TEST END-IF
+           PERFORM STORE-RESULT
+           IF OPCODE NOT = 3 PERFORM TAKE-BRANCH END-IF.
+
+       UNLINK-OBJECT.
+           IF OBJECT-NUMBER NOT = 0
+               PERFORM LOCATE-OBJECT
+               COMPUTE OBJECT-LINKS = OBJECT-ADDRESS + 4
+               MOVE OBJECT-LINKS TO MEMORY-ADDRESS
+               PERFORM READ-BYTE
+               MOVE MEMORY-VALUE TO OBJECT-PARENT
+               IF OBJECT-PARENT NOT = 0 PERFORM UNLINK-FROM-PARENT
+               END-IF
+               MOVE OBJECT-LINKS TO MEMORY-ADDRESS
+               MOVE 0 TO MEMORY-VALUE
+               PERFORM WRITE-WORD
+           END-IF.
+
+       UNLINK-FROM-PARENT.
+           ADD 1 TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO OBJECT-SIBLING
+           MOVE OBJECT-NUMBER TO OBJECT-DEST
+           MOVE OBJECT-PARENT TO OBJECT-NUMBER
+           PERFORM LOCATE-OBJECT
+           COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 6
+           PERFORM READ-BYTE
+           MOVE 0 TO OBJECT-PARENT
+           PERFORM UNTIL MEMORY-VALUE = OBJECT-DEST
+               IF MEMORY-VALUE = 0 OR OBJECT-PARENT >= 255
+                   MOVE 'Broken object sibling chain' TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+               MOVE MEMORY-VALUE TO OBJECT-NUMBER
+               PERFORM LOCATE-OBJECT
+               COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 5
+               PERFORM READ-BYTE
+               ADD 1 TO OBJECT-PARENT
+           END-PERFORM
+           MOVE OBJECT-SIBLING TO MEMORY-VALUE
+           PERFORM WRITE-BYTE.
+
+       INSERT-OBJECT.
+           IF OPERAND-1 = 0 OR OPERAND-2 = 0
+               MOVE 'Invalid object insertion' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE OPERAND-2 TO OBJECT-NUMBER
+           MOVE 0 TO OBJECT-DEST
+           PERFORM UNTIL OBJECT-NUMBER = 0
+               IF OBJECT-NUMBER = OPERAND-1 OR OBJECT-DEST >= 255
+                   MOVE 'Cyclic object insertion' TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+               PERFORM LOCATE-OBJECT
+               COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 4
+               PERFORM READ-BYTE
+               MOVE MEMORY-VALUE TO OBJECT-NUMBER
+               ADD 1 TO OBJECT-DEST
+           END-PERFORM
+           MOVE OPERAND-1 TO OBJECT-NUMBER
+           PERFORM UNLINK-OBJECT
+           MOVE OPERAND-2 TO OBJECT-NUMBER
+           PERFORM LOCATE-OBJECT
+           COMPUTE OBJECT-DEST = OBJECT-ADDRESS + 6
+           MOVE OBJECT-DEST TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO OBJECT-SIBLING
+           MOVE OPERAND-1 TO MEMORY-VALUE
+           PERFORM WRITE-BYTE
+           COMPUTE MEMORY-ADDRESS = OBJECT-LINKS + 1
+           MOVE OBJECT-SIBLING TO MEMORY-VALUE
+           PERFORM WRITE-BYTE
+           MOVE OBJECT-LINKS TO MEMORY-ADDRESS
+           MOVE OPERAND-2 TO MEMORY-VALUE
+           PERFORM WRITE-BYTE.
+
+       ATTRIBUTE-OP.
+           IF OPERAND-2 > 31
+               MOVE 'Invalid object attribute' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 0 TO BRANCH-TEST
+           IF OBJECT-NUMBER NOT = 0
+               PERFORM LOCATE-OBJECT
+               DIVIDE OPERAND-2 BY 8 GIVING QUOTIENT-VALUE
+                   REMAINDER COUNT-INDEX
+               COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + QUOTIENT-VALUE
+               PERFORM READ-BYTE
+               MOVE MEMORY-VALUE TO BIT-A
+               MOVE 128 TO BIT-B
+               PERFORM COUNT-INDEX TIMES DIVIDE 2 INTO BIT-B
+               END-PERFORM
+               MOVE BIT-B TO OBJECT-LINKS
+               MOVE 'A' TO BIT-OPERATION
+               PERFORM COMBINE-BITS
+               IF OPCODE = 10
+                   IF BIT-RESULT > 0 MOVE 1 TO BRANCH-TEST END-IF
+               ELSE
+               IF OPCODE = 11
+                   IF BIT-RESULT = 0
+                       ADD OBJECT-LINKS TO MEMORY-VALUE
+                       PERFORM WRITE-BYTE
+                   END-IF
+               ELSE
+               IF OPCODE = 12
+                   IF BIT-RESULT NOT = 0
+                       SUBTRACT OBJECT-LINKS FROM MEMORY-VALUE
+                       PERFORM WRITE-BYTE
+                   END-IF
+               END-IF END-IF END-IF
+           END-IF
+           IF OPCODE = 10 PERFORM TAKE-BRANCH END-IF.
+
+       OBJECT-PROPERTY-TABLE.
+           PERFORM LOCATE-OBJECT
+           COMPUTE MEMORY-ADDRESS = OBJECT-ADDRESS + 7
+           PERFORM READ-WORD
+           MOVE MEMORY-VALUE TO MEMORY-ADDRESS
+           PERFORM READ-BYTE.
+
+       PRINT-OBJECT.
+           IF OBJECT-NUMBER NOT = 0
+               PERFORM OBJECT-PROPERTY-TABLE
+               IF MEMORY-VALUE > 0
+                   COMPUTE TEXT-ADDRESS = MEMORY-ADDRESS + 1
+                   PERFORM DECODE-TEXT
+               END-IF
+           END-IF.
+
+       DECODE-PROPERTY-HEADER.
+           PERFORM READ-BYTE
+           DIVIDE MEMORY-VALUE BY 32 GIVING PROPERTY-SIZE
+               REMAINDER PROPERTY-NUMBER
+           ADD 1 TO PROPERTY-SIZE
+           ADD 1 TO MEMORY-ADDRESS.
+
+       FIND-PROPERTY.
+           PERFORM OBJECT-PROPERTY-TABLE
+           COMPUTE MEMORY-ADDRESS = MEMORY-ADDRESS + 1
+               + 2 * MEMORY-VALUE
+           PERFORM DECODE-PROPERTY-HEADER
+           IF PROPERTY-WANTED > 0
+               PERFORM UNTIL PROPERTY-NUMBER <= PROPERTY-WANTED
+                   ADD PROPERTY-SIZE TO MEMORY-ADDRESS
+                   PERFORM DECODE-PROPERTY-HEADER
+               END-PERFORM
+           END-IF
+           MOVE MEMORY-ADDRESS TO PROPERTY-ADDRESS.
+
+       PROPERTY-OP.
+           IF PROPERTY-WANTED > 31 OR
+               (PROPERTY-WANTED = 0 AND OPCODE NOT = 19)
+               MOVE 'Invalid object property number' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE 0 TO RESULT-WORD
+           IF OBJECT-NUMBER NOT = 0
+               PERFORM FIND-PROPERTY
+               IF OPCODE = 17
+                   IF PROPERTY-NUMBER = PROPERTY-WANTED
+                       IF PROPERTY-SIZE = 1
+                           PERFORM READ-BYTE
+                       ELSE
+                           PERFORM READ-WORD
+                       END-IF
+                   ELSE
+                       COMPUTE MEMORY-ADDRESS = OBJECTS-BASE
+                           + 2 * (PROPERTY-WANTED - 1)
+                       PERFORM READ-WORD
+                   END-IF
+                   MOVE MEMORY-VALUE TO RESULT-WORD
+               ELSE
+               IF OPCODE = 18
+                   IF PROPERTY-NUMBER = PROPERTY-WANTED
+                       MOVE PROPERTY-ADDRESS TO RESULT-WORD
+                   END-IF
+               ELSE
+               IF OPCODE = 19
+                   IF PROPERTY-WANTED NOT = 0
+                       IF PROPERTY-NUMBER NOT = PROPERTY-WANTED
+                           MOVE 'No such property for get_next_prop'
+                               TO FAULT-TEXT
+                           PERFORM FATAL-ERROR
+                       END-IF
+                       ADD PROPERTY-SIZE TO MEMORY-ADDRESS
+                       PERFORM DECODE-PROPERTY-HEADER
+                   END-IF
+                   MOVE PROPERTY-NUMBER TO RESULT-WORD
+               END-IF END-IF END-IF
+           END-IF
+           PERFORM STORE-RESULT.
+
+       PUT-PROPERTY.
+           MOVE OPERAND-1 TO OBJECT-NUMBER
+           MOVE OPERAND-2 TO PROPERTY-WANTED
+           IF PROPERTY-WANTED < 1 OR PROPERTY-WANTED > 31
+               MOVE 'Invalid property write' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           PERFORM FIND-PROPERTY
+           IF PROPERTY-NUMBER NOT = PROPERTY-WANTED
+               MOVE 'No such property for put_prop' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE OPERAND-3 TO MEMORY-VALUE
+           IF PROPERTY-SIZE = 1
+               PERFORM WRITE-BYTE
+           ELSE
+               PERFORM WRITE-WORD
+           END-IF.
+
+       DECODE-TEXT.
+           MOVE 0 TO TEXT-FINISHED TEXT-ALPHABET TEXT-ESCAPE
+               ABBREV-INDEX ABBREV-RETURN
+           MOVE 4 TO TEXT-INDEX
+           PERFORM UNTIL TEXT-FINISHED = 1
+               IF TEXT-INDEX > 3
+                   PERFORM NEXT-TEXT-WORD
+               ELSE
+                   PERFORM DECODE-ZCHAR
+               END-IF
+           END-PERFORM.
+
+       NEXT-TEXT-WORD.
+           MOVE TEXT-ADDRESS TO MEMORY-ADDRESS
+           PERFORM READ-WORD
+           MOVE MEMORY-VALUE TO TEXT-WORD
+           ADD 2 TO TEXT-ADDRESS
+           MOVE 1 TO TEXT-INDEX.
+
+       DECODE-ZCHAR.
+           IF TEXT-INDEX = 1
+               MOVE 1024 TO TEXT-DIVISOR
+           ELSE
+           IF TEXT-INDEX = 2
+               MOVE 32 TO TEXT-DIVISOR
+           ELSE
+           IF TEXT-INDEX = 3
+               MOVE 1 TO TEXT-DIVISOR
+           END-IF END-IF END-IF
+           DIVIDE TEXT-WORD BY TEXT-DIVISOR GIVING QUOTIENT-VALUE
+           DIVIDE QUOTIENT-VALUE BY 32 GIVING QUOTIENT-VALUE
+               REMAINDER TEXT-ZCHAR
+           ADD 1 TO TEXT-INDEX
+           IF ABBREV-INDEX > 0
+               PERFORM BEGIN-ABBREVIATION
+           ELSE
+           IF TEXT-ESCAPE = 1
+               COMPUTE DICTIONARY-CODE = TEXT-ZCHAR * 32
+               MOVE 2 TO TEXT-ESCAPE
+           ELSE
+           IF TEXT-ESCAPE = 2
+               COMPUTE OUTPUT-CODE = DICTIONARY-CODE + TEXT-ZCHAR
+               MOVE 0 TO TEXT-ESCAPE TEXT-ALPHABET
+               PERFORM EMIT-CODE
+           ELSE
+           IF TEXT-ZCHAR = 0
+               MOVE 32 TO OUTPUT-CODE
+               MOVE 0 TO TEXT-ALPHABET
+               PERFORM EMIT-CODE
+           ELSE
+           IF TEXT-ZCHAR < 4
+               COMPUTE ABBREV-INDEX = 32 * (TEXT-ZCHAR - 1) + 1
+           ELSE
+           IF TEXT-ZCHAR < 6
+               COMPUTE TEXT-ALPHABET = TEXT-ZCHAR - 3
+           ELSE
+           IF TEXT-ALPHABET = 2 AND TEXT-ZCHAR = 6
+               MOVE 1 TO TEXT-ESCAPE
+           ELSE
+           IF TEXT-ALPHABET = 2 AND TEXT-ZCHAR = 7
+               MOVE 13 TO OUTPUT-CODE
+               MOVE 0 TO TEXT-ALPHABET
+               PERFORM EMIT-CODE
+           ELSE
+               COMPUTE CHARACTER-INDEX = TEXT-ZCHAR - 5
+               ADD 1 TO TEXT-ALPHABET
+               MOVE ALPHABET-LETTER(TEXT-ALPHABET, CHARACTER-INDEX)
+                   TO ALPHABET-CHAR
+               PERFORM NATIVE-TO-ASCII
+               MOVE 0 TO TEXT-ALPHABET
+               PERFORM EMIT-CODE
+           END-IF END-IF END-IF END-IF END-IF END-IF
+           END-IF END-IF
+           PERFORM FINISH-TEXT-WORD.
+
+       BEGIN-ABBREVIATION.
+           IF ABBREV-RETURN NOT = 0
+               MOVE 'Nested abbreviation in text' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           COMPUTE MEMORY-ADDRESS = ABBREV-BASE
+               + 2 * (ABBREV-INDEX + TEXT-ZCHAR - 1)
+           PERFORM READ-WORD
+           MOVE TEXT-WORD TO ABBREV-WORD
+           MOVE TEXT-INDEX TO ABBREV-ZINDEX
+           MOVE TEXT-ADDRESS TO ABBREV-RETURN
+           COMPUTE TEXT-ADDRESS = 2 * MEMORY-VALUE
+           MOVE 0 TO ABBREV-INDEX TEXT-ALPHABET
+           PERFORM NEXT-TEXT-WORD.
+
+       FINISH-TEXT-WORD.
+           IF TEXT-INDEX = 4 AND TEXT-WORD >= 32768
+               IF ABBREV-RETURN NOT = 0
+                   MOVE ABBREV-RETURN TO TEXT-ADDRESS
+                   MOVE ABBREV-WORD TO TEXT-WORD
+                   MOVE ABBREV-ZINDEX TO TEXT-INDEX
+                   MOVE 0 TO ABBREV-RETURN TEXT-ALPHABET
+               END-IF
+               IF TEXT-INDEX = 4 AND TEXT-WORD >= 32768
+                   MOVE 1 TO TEXT-FINISHED
+               END-IF
+           END-IF.
+
+       BUILD-CHARACTER-MAP.
+           PERFORM VARYING CHARACTER-INDEX FROM 1 BY 1
+               UNTIL CHARACTER-INDEX > 256
+               MOVE 63 TO ZSCII-VALUE(CHARACTER-INDEX)
+           END-PERFORM
+           MOVE LOW-VALUES TO HIGH-BYTE
+           PERFORM VARYING CHARACTER-INDEX FROM 1 BY 1
+               UNTIL CHARACTER-INDEX > 95
+               MOVE ASCII-CHAR(CHARACTER-INDEX) TO LOW-BYTE
+               COMPUTE NUMBER-INDEX = RAW-SIGNED + 1
+               COMPUTE ZSCII-VALUE(NUMBER-INDEX) = CHARACTER-INDEX + 31
+           END-PERFORM.
+
+       NATIVE-TO-ASCII.
+           MOVE LOW-VALUES TO HIGH-BYTE
+           MOVE ALPHABET-CHAR TO LOW-BYTE
+           COMPUTE CHARACTER-INDEX = RAW-SIGNED + 1
+           MOVE ZSCII-VALUE(CHARACTER-INDEX) TO OUTPUT-CODE.
+
+       EMIT-CODE.
+           IF OUTPUT-CODE = 0
+               CONTINUE
+           ELSE
+           IF CAPTURING-STATUS = 1
+               IF STATUS-LENGTH < 46
+                   PERFORM CODE-TO-CHARACTER
+                   ADD 1 TO STATUS-LENGTH
+                   MOVE OUTPUT-CHAR TO STATUS-CHAR(STATUS-LENGTH)
+               END-IF
+           ELSE
+           IF STREAM-TABLE NOT = 0
+               COMPUTE MEMORY-ADDRESS =
+                   STREAM-TABLE + 2 + STREAM-COUNT
+               MOVE OUTPUT-CODE TO MEMORY-VALUE
+               PERFORM WRITE-BYTE
+               ADD 1 TO STREAM-COUNT
+           ELSE
+           IF STREAM-SCREEN = 0
+               CONTINUE
+           ELSE
+           IF OUTPUT-CODE = 13
+               PERFORM FLUSH-LINE
+           ELSE
+               PERFORM CODE-TO-CHARACTER
+               IF OUTPUT-LENGTH = 76
+                   PERFORM WRAP-OUTPUT
+                   IF CURRENT-WINDOW = 0 AND OUTPUT-LENGTH = 0
+                       AND OUTPUT-CHAR = SPACE
+                       MOVE 0 TO OUTPUT-CODE
+                   END-IF
+               END-IF
+               IF OUTPUT-LENGTH < 76 AND OUTPUT-CODE NOT = 0
+                   ADD 1 TO OUTPUT-LENGTH
+                   MOVE OUTPUT-CHAR TO LINE-CHAR(OUTPUT-LENGTH)
+               END-IF
+           END-IF END-IF END-IF END-IF END-IF.
+
+       CODE-TO-CHARACTER.
+           MOVE '?' TO OUTPUT-CHAR
+           IF OUTPUT-CODE >= 32 AND OUTPUT-CODE <= 126
+               COMPUTE CHARACTER-INDEX = OUTPUT-CODE - 31
+               MOVE ASCII-CHAR(CHARACTER-INDEX) TO OUTPUT-CHAR
+           END-IF.
+
+       PRINT-NEWLINE.
+           MOVE 13 TO OUTPUT-CODE
+           PERFORM EMIT-CODE.
+
+       PRINT-NUMBER.
+           PERFORM SIGNED-OPERANDS
+           MOVE SIGNED-A TO EDITED-NUMBER
+           PERFORM VARYING NUMBER-INDEX FROM 1 BY 1
+               UNTIL NUMBER-INDEX > 6
+               IF NUMBER-CHAR(NUMBER-INDEX) NOT = SPACE
+                   MOVE NUMBER-CHAR(NUMBER-INDEX) TO ALPHABET-CHAR
+                   PERFORM NATIVE-TO-ASCII
+                   PERFORM EMIT-CODE
+               END-IF
+           END-PERFORM.
+
+       WRAP-OUTPUT.
+           IF CURRENT-WINDOW = 0
+               MOVE 76 TO WRAP-INDEX
+               PERFORM UNTIL WRAP-INDEX <= 1
+                   OR LINE-CHAR(WRAP-INDEX) = SPACE
+                   SUBTRACT 1 FROM WRAP-INDEX
+               END-PERFORM
+               IF WRAP-INDEX > 1 AND OUTPUT-CHAR NOT = SPACE
+                   COMPUTE WRAP-TAIL = 76 - WRAP-INDEX
+                   PERFORM SEND-WRAPPED-LINE
+               ELSE
+                   PERFORM FLUSH-LINE
+               END-IF
+           END-IF.
+
+       SEND-WRAPPED-LINE.
+           MOVE SPACES TO IO-BUFFER
+           PERFORM VARYING TRANSFER-INDEX FROM 1 BY 1
+               UNTIL TRANSFER-INDEX > WRAP-INDEX
+               MOVE LINE-CHAR(TRANSFER-INDEX) TO IO-CHAR(TRANSFER-INDEX)
+           END-PERFORM
+           PERFORM SEND-LINE
+           PERFORM VARYING TRANSFER-INDEX FROM 1 BY 1
+               UNTIL TRANSFER-INDEX > WRAP-TAIL
+               ADD 1 TO WRAP-INDEX
+               MOVE LINE-CHAR(WRAP-INDEX) TO LINE-CHAR(TRANSFER-INDEX)
+           END-PERFORM
+           MOVE WRAP-TAIL TO OUTPUT-LENGTH
+           PERFORM UNTIL TRANSFER-INDEX > 80
+               MOVE SPACE TO LINE-CHAR(TRANSFER-INDEX)
+               ADD 1 TO TRANSFER-INDEX
+           END-PERFORM.
+
+       FLUSH-OUTPUT.
+           IF OUTPUT-LENGTH > 0 PERFORM FLUSH-LINE END-IF.
+
+       FLUSH-LINE.
+           MOVE OUTPUT-LINE TO IO-BUFFER
+           PERFORM SEND-LINE
+           MOVE SPACES TO OUTPUT-LINE
+           MOVE 0 TO OUTPUT-LENGTH.
+
+       SEND-LINE.
+           IF CURRENT-WINDOW = 0
+               MOVE 'W' TO IO-ACTION
+               PERFORM DISPLAY-EXCHANGE
+           ELSE
+               IF UPPER-LINE-NUMBER <= UPPER-LINES
+                   MOVE UPPER-LINE-NUMBER TO STATUS-HOUR
+                   MOVE STATUS-HOUR TO IO-ROW-NUMBER
+                   MOVE 'U' TO IO-ACTION
+                   PERFORM DISPLAY-EXCHANGE
+                   ADD 1 TO UPPER-LINE-NUMBER
+               END-IF
+           END-IF.
+
+       DISPLAY-EXCHANGE.
+           PERFORM EXCHANGE-IO
+           IF IO-STATUS = '00'
+               CONTINUE
+           ELSE
+           IF IO-STATUS = 'EX'
+               MOVE 1 TO FINISHED
+           ELSE
+               MOVE 'Workstation I/O failed' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF END-IF.
+
+       SPLIT-WINDOW.
+           PERFORM FLUSH-OUTPUT
+           MOVE OPERAND-1 TO UPPER-LINES
+           IF UPPER-LINES > 17 MOVE 17 TO UPPER-LINES END-IF
+           IF UPPER-LINES = 0 MOVE 0 TO CURRENT-WINDOW END-IF
+           MOVE 1 TO UPPER-LINE-NUMBER
+           MOVE SPACES TO IO-BUFFER
+           MOVE UPPER-LINES TO STATUS-HOUR
+           MOVE STATUS-HOUR TO IO-ROW-NUMBER
+           MOVE 'S' TO IO-ACTION
+           PERFORM DISPLAY-EXCHANGE.
+
+       SELECT-WINDOW.
+           PERFORM FLUSH-OUTPUT
+           IF OPERAND-1 = 1 AND UPPER-LINES > 0
+               MOVE 1 TO CURRENT-WINDOW UPPER-LINE-NUMBER
+           ELSE
+               MOVE 0 TO CURRENT-WINDOW
+           END-IF.
+
+       SET-OUTPUT-STREAM.
+           IF OPERAND-1 = 1
+               MOVE 1 TO STREAM-SCREEN
+           ELSE
+           IF OPERAND-1 = 65535
+               PERFORM FLUSH-OUTPUT
+               MOVE 0 TO STREAM-SCREEN
+           ELSE
+           IF OPERAND-1 = 2 OR OPERAND-1 = 65534
+               MOVE 17 TO MEMORY-ADDRESS
+               PERFORM CLEAR-TRANSCRIPT-FLAG
+           ELSE
+           IF OPERAND-1 = 3
+               IF OPERAND-COUNT < 2 OR OPERAND-2 = 0
+                   OR STREAM-TABLE NOT = 0
+                   MOVE 'Invalid Version 3 memory stream'
+                       TO FAULT-TEXT
+                   PERFORM FATAL-ERROR
+               END-IF
+               MOVE OPERAND-2 TO STREAM-TABLE
+               MOVE 0 TO STREAM-COUNT
+           ELSE
+           IF OPERAND-1 = 65533
+               IF STREAM-TABLE NOT = 0
+                   MOVE STREAM-TABLE TO MEMORY-ADDRESS
+                   MOVE STREAM-COUNT TO MEMORY-VALUE
+                   PERFORM WRITE-WORD
+                   MOVE 0 TO STREAM-TABLE
+               END-IF
+           ELSE
+               CONTINUE
+           END-IF END-IF END-IF END-IF END-IF.
+
+       SHOW-STATUS.
+           MOVE SPACES TO STATUS-LINE
+           MOVE 0 TO STATUS-LENGTH
+           MOVE 1 TO CAPTURING-STATUS
+           MOVE 16 TO VAR-NUMBER
+           PERFORM READ-VAR
+           MOVE VAR-VALUE TO OBJECT-NUMBER
+           PERFORM PRINT-OBJECT
+           MOVE 0 TO CAPTURING-STATUS
+           MOVE 17 TO VAR-NUMBER
+           PERFORM READ-VAR
+           IF STATUS-MODE = 0
+               IF VAR-VALUE > 32767 SUBTRACT 65536 FROM VAR-VALUE
+               END-IF
+               MOVE VAR-VALUE TO STATUS-LEFT
+               MOVE 18 TO VAR-NUMBER
+               PERFORM READ-VAR
+               IF VAR-VALUE > 32767 SUBTRACT 65536 FROM VAR-VALUE
+               END-IF
+               MOVE VAR-VALUE TO STATUS-RIGHT
+               STRING 'Score: ' STATUS-LEFT '  Moves: ' STATUS-RIGHT
+                   DELIMITED BY SIZE INTO STATUS-SUMMARY
+               END-STRING
+           ELSE
+               MOVE VAR-VALUE TO STATUS-HOUR
+               MOVE 18 TO VAR-NUMBER
+               PERFORM READ-VAR
+               MOVE VAR-VALUE TO STATUS-MINUTE
+               STRING 'Time: ' STATUS-HOUR ':' STATUS-MINUTE
+                   DELIMITED BY SIZE INTO STATUS-SUMMARY
+               END-STRING
+           END-IF
+           MOVE STATUS-LINE TO IO-BUFFER
+           MOVE 'T' TO IO-ACTION
+           PERFORM DISPLAY-EXCHANGE.
+
+       READ-COMMAND.
+           PERFORM FLUSH-OUTPUT
+           PERFORM SHOW-STATUS
+           MOVE 'I' TO IO-ACTION
+           PERFORM DISPLAY-EXCHANGE
+           IF FINISHED = 0
+               MOVE IO-BUFFER TO INPUT-LINE
+               MOVE OPERAND-1 TO TEXT-BUFFER MEMORY-ADDRESS
+               MOVE OPERAND-2 TO PARSE-BUFFER
+               PERFORM READ-BYTE
+               COMPUTE INPUT-LIMIT = MEMORY-VALUE - 1
+               IF INPUT-LIMIT > 74 MOVE 74 TO INPUT-LIMIT END-IF
+               IF INPUT-LIMIT < 0 MOVE 0 TO INPUT-LIMIT END-IF
+               PERFORM ENCODE-INPUT
+               IF PARSE-BUFFER NOT = 0 PERFORM TOKENIZE-COMMAND END-IF
+           END-IF.
+
+       ENCODE-INPUT.
+           MOVE 80 TO INPUT-LENGTH
+           PERFORM UNTIL INPUT-LENGTH < 1
+               OR INPUT-CHAR(INPUT-LENGTH) NOT = SPACE
+               SUBTRACT 1 FROM INPUT-LENGTH
+           END-PERFORM
+           IF INPUT-LENGTH > INPUT-LIMIT
+               MOVE INPUT-LIMIT TO INPUT-LENGTH
+           END-IF
+           PERFORM VARYING INPUT-INDEX FROM 1 BY 1
+               UNTIL INPUT-INDEX > INPUT-LENGTH
+               MOVE INPUT-CHAR(INPUT-INDEX) TO ALPHABET-CHAR
+               PERFORM NATIVE-TO-ASCII
+               IF OUTPUT-CODE >= 65 AND OUTPUT-CODE <= 90
+                   ADD 32 TO OUTPUT-CODE
+               END-IF
+               COMPUTE MEMORY-ADDRESS = TEXT-BUFFER + INPUT-INDEX
+               MOVE OUTPUT-CODE TO MEMORY-VALUE
+               PERFORM WRITE-BYTE
+           END-PERFORM
+           COMPUTE MEMORY-ADDRESS = TEXT-BUFFER + 1 + INPUT-LENGTH
+           MOVE 0 TO MEMORY-VALUE
+           PERFORM WRITE-BYTE.
+
+       TOKENIZE-COMMAND.
+           MOVE DICTIONARY-BASE TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO SEPARATORS
+           COMPUTE MEMORY-ADDRESS = DICTIONARY-BASE + 1 + SEPARATORS
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO DICTIONARY-WIDTH
+           ADD 1 TO MEMORY-ADDRESS
+           PERFORM READ-WORD
+           MOVE MEMORY-VALUE TO DICTIONARY-SIZE
+           ADD 2 TO MEMORY-ADDRESS
+           MOVE MEMORY-ADDRESS TO DICTIONARY-START
+           MOVE 1 TO DICTIONARY-SORTED
+           IF DICTIONARY-SIZE > 32767
+               COMPUTE DICTIONARY-SIZE = 65536 - DICTIONARY-SIZE
+               MOVE 0 TO DICTIONARY-SORTED
+           END-IF
+           COMPUTE QUOTIENT-VALUE = DICTIONARY-START
+               + DICTIONARY-WIDTH * DICTIONARY-SIZE
+           IF DICTIONARY-WIDTH < 4 OR QUOTIENT-VALUE > STORY-SIZE
+               MOVE 'Invalid dictionary bounds' TO FAULT-TEXT
+               PERFORM FATAL-ERROR
+           END-IF
+           MOVE PARSE-BUFFER TO MEMORY-ADDRESS
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO TOKEN-LIMIT
+           MOVE 0 TO TOKEN-COUNT TOKEN-LENGTH
+           MOVE 1 TO INPUT-INDEX
+           PERFORM UNTIL INPUT-INDEX > INPUT-LENGTH
+               OR TOKEN-COUNT >= TOKEN-LIMIT
+               PERFORM NEXT-TOKEN-CHARACTER
+           END-PERFORM
+           PERFORM STORE-TOKEN
+           COMPUTE MEMORY-ADDRESS = PARSE-BUFFER + 1
+           MOVE TOKEN-COUNT TO MEMORY-VALUE
+           PERFORM WRITE-BYTE.
+
+       NEXT-TOKEN-CHARACTER.
+           COMPUTE MEMORY-ADDRESS = TEXT-BUFFER + INPUT-INDEX
+           PERFORM READ-BYTE
+           MOVE MEMORY-VALUE TO TOKEN-INDEX
+           PERFORM CHECK-SEPARATOR
+           IF TOKEN-INDEX = 32
+               PERFORM STORE-TOKEN
+           ELSE
+           IF IS-SEPARATOR = 1
+               PERFORM STORE-TOKEN
+               MOVE INPUT-INDEX TO TOKEN-START
+               MOVE 1 TO TOKEN-LENGTH
+               PERFORM STORE-TOKEN
+           ELSE
+               IF TOKEN-LENGTH = 0 MOVE INPUT-INDEX TO TOKEN-START
+               END-IF
+               ADD 1 TO TOKEN-LENGTH
+           END-IF END-IF
+           ADD 1 TO INPUT-INDEX.
+
+       CHECK-SEPARATOR.
+           MOVE 0 TO IS-SEPARATOR
+           PERFORM VARYING COUNT-INDEX FROM 1 BY 1
+               UNTIL COUNT-INDEX > SEPARATORS OR IS-SEPARATOR = 1
+               COMPUTE MEMORY-ADDRESS = DICTIONARY-BASE + COUNT-INDEX
+               PERFORM READ-BYTE
+               IF MEMORY-VALUE = TOKEN-INDEX
+                   MOVE 1 TO IS-SEPARATOR
+               END-IF
+           END-PERFORM.
+
+       STORE-TOKEN.
+           IF TOKEN-LENGTH > 0 AND TOKEN-COUNT < TOKEN-LIMIT
+               PERFORM ENCODE-TOKEN
+               PERFORM FIND-DICTIONARY-WORD
+               COMPUTE PARSE-ENTRY = PARSE-BUFFER + 2 + 4 * TOKEN-COUNT
+               MOVE PARSE-ENTRY TO MEMORY-ADDRESS
+               MOVE DICTIONARY-ENTRY TO MEMORY-VALUE
+               PERFORM WRITE-WORD
+               COMPUTE MEMORY-ADDRESS = PARSE-ENTRY + 2
+               MOVE TOKEN-LENGTH TO MEMORY-VALUE
+               PERFORM WRITE-BYTE
+               ADD 1 TO MEMORY-ADDRESS
+               MOVE TOKEN-START TO MEMORY-VALUE
+               PERFORM WRITE-BYTE
+               ADD 1 TO TOKEN-COUNT
+           END-IF
+           MOVE 0 TO TOKEN-LENGTH.
+
+       ENCODE-TOKEN.
+           PERFORM VARYING KEY-INDEX FROM 1 BY 1 UNTIL KEY-INDEX > 6
+               MOVE 5 TO KEY-CHAR(KEY-INDEX)
+           END-PERFORM
+           MOVE 1 TO KEY-INDEX
+           PERFORM VARYING TOKEN-INDEX FROM 0 BY 1
+               UNTIL TOKEN-INDEX >= TOKEN-LENGTH OR KEY-INDEX > 6
+               COMPUTE MEMORY-ADDRESS = TEXT-BUFFER + TOKEN-START
+                   + TOKEN-INDEX
+               PERFORM READ-BYTE
+               MOVE MEMORY-VALUE TO DICTIONARY-CODE
+               PERFORM ENCODE-TOKEN-CHARACTER
+           END-PERFORM
+           COMPUTE KEY-WORD(1) =
+               1024 * KEY-CHAR(1) + 32 * KEY-CHAR(2) + KEY-CHAR(3)
+           COMPUTE KEY-WORD(2) = 32768
+               + 1024 * KEY-CHAR(4) + 32 * KEY-CHAR(5) + KEY-CHAR(6).
+
+       ENCODE-TOKEN-CHARACTER.
+           IF DICTIONARY-CODE >= 97 AND DICTIONARY-CODE <= 122
+               COMPUTE KEY-CHAR(KEY-INDEX) = DICTIONARY-CODE - 91
+               ADD 1 TO KEY-INDEX
+           ELSE
+               MOVE DICTIONARY-CODE TO OUTPUT-CODE
+               PERFORM CODE-TO-CHARACTER
+               MOVE 3 TO COUNT-INDEX
+               PERFORM UNTIL COUNT-INDEX > 26 OR
+                   ALPHABET-LETTER(3, COUNT-INDEX) = OUTPUT-CHAR
+                   ADD 1 TO COUNT-INDEX
+               END-PERFORM
+               MOVE 5 TO KEY-CHAR(KEY-INDEX)
+               ADD 1 TO KEY-INDEX
+               IF KEY-INDEX <= 6
+                   IF COUNT-INDEX <= 26
+                       COMPUTE KEY-CHAR(KEY-INDEX) = COUNT-INDEX + 5
+                       ADD 1 TO KEY-INDEX
+                   ELSE
+                       PERFORM ENCODE-TOKEN-ESCAPE
+                   END-IF
+               END-IF
+           END-IF.
+
+       ENCODE-TOKEN-ESCAPE.
+           MOVE 6 TO KEY-CHAR(KEY-INDEX)
+           ADD 1 TO KEY-INDEX
+           IF KEY-INDEX <= 6
+               DIVIDE DICTIONARY-CODE BY 32
+                   GIVING KEY-CHAR(KEY-INDEX) REMAINDER REMAINDER-VALUE
+               ADD 1 TO KEY-INDEX
+               IF KEY-INDEX <= 6
+                   MOVE REMAINDER-VALUE TO KEY-CHAR(KEY-INDEX)
+                   ADD 1 TO KEY-INDEX
+               END-IF
+           END-IF.
+
+       FIND-DICTIONARY-WORD.
+           MOVE 0 TO DICTIONARY-ENTRY
+           MOVE 0 TO DICTIONARY-LOW
+           COMPUTE DICTIONARY-HIGH = DICTIONARY-SIZE - 1
+           PERFORM UNTIL DICTIONARY-LOW > DICTIONARY-HIGH
+               OR DICTIONARY-ENTRY NOT = 0
+               IF DICTIONARY-SORTED = 1
+                   COMPUTE DICTIONARY-MIDDLE =
+                       (DICTIONARY-LOW + DICTIONARY-HIGH) / 2
+               ELSE
+                   MOVE DICTIONARY-LOW TO DICTIONARY-MIDDLE
+               END-IF
+               COMPUTE MEMORY-ADDRESS = DICTIONARY-START
+                   + DICTIONARY-WIDTH * DICTIONARY-MIDDLE
+               PERFORM READ-WORD
+               IF MEMORY-VALUE = KEY-WORD(1)
+                   ADD 2 TO MEMORY-ADDRESS
+                   PERFORM READ-WORD
+                   PERFORM MATCH-SECOND-WORD
+               ELSE
+                   IF MEMORY-VALUE < KEY-WORD(1)
+                       COMPUTE DICTIONARY-LOW = DICTIONARY-MIDDLE + 1
+                   ELSE
+                       PERFORM DICTIONARY-SEARCH-LEFT
+                   END-IF
+               END-IF
+           END-PERFORM.
+
+       MATCH-SECOND-WORD.
+           IF MEMORY-VALUE = KEY-WORD(2)
+               COMPUTE DICTIONARY-ENTRY = MEMORY-ADDRESS - 2
+           ELSE
+           IF MEMORY-VALUE < KEY-WORD(2)
+               COMPUTE DICTIONARY-LOW = DICTIONARY-MIDDLE + 1
+           ELSE
+               PERFORM DICTIONARY-SEARCH-LEFT
+           END-IF END-IF.
+
+       DICTIONARY-SEARCH-LEFT.
+           IF DICTIONARY-SORTED = 1
+               COMPUTE DICTIONARY-HIGH = DICTIONARY-MIDDLE - 1
+           ELSE
+               ADD 1 TO DICTIONARY-LOW
+           END-IF.
+
+      * PC still points at the SAVE branch. RESTORE resumes that branch.
+      * The final record commits the snapshot in the append-only member.
+       WRITE-SAVE.
+           MOVE 'A' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           MOVE 0 TO BRANCH-TEST
+           IF IO-STATUS = '00'
+               MOVE STATE-IMAGE TO SAVE-STATE
+               MOVE STORY-BANK-1 TO SAVE-BANK-1
+               MOVE STORY-BANK-2 TO SAVE-BANK-2
+               MOVE STORY-BANK-3 TO SAVE-BANK-3
+               MOVE STORY-BANK-4 TO SAVE-BANK-4
+               MOVE STORY-LOW-5 TO SAVE-BANK-5
+               MOVE SAVE-HEADER TO IO-BUFFER
+               MOVE 'D' TO IO-ACTION
+               PERFORM EXCHANGE-IO
+               PERFORM VARYING SAVE-INDEX FROM 1 BY 1
+                   UNTIL SAVE-INDEX > SAVE-COUNT OR IO-STATUS NOT = '00'
+                   PERFORM LOCATE-SAVE-ROW
+                   PERFORM WRITE-SAVE-ROW
+                   PERFORM EXCHANGE-IO
+               END-PERFORM
+               IF IO-STATUS = '00'
+                   MOVE SAVE-END TO IO-BUFFER
+                   PERFORM EXCHANGE-IO
+                   IF IO-STATUS = '00' MOVE 1 TO BRANCH-TEST END-IF
+               END-IF
+               MOVE 'F' TO IO-ACTION
+               PERFORM EXCHANGE-IO
+               IF IO-STATUS NOT = '00' MOVE 0 TO BRANCH-TEST END-IF
+           END-IF.
+
+       READ-SAVE.
+           MOVE 'B' TO IO-ACTION
+           PERFORM EXCHANGE-IO
+           MOVE 0 TO BRANCH-TEST
+           IF IO-STATUS = '00'
+               MOVE 0 TO SAVE-INDEX HAVE-SAVE
+               MOVE 'E' TO IO-ACTION
+               PERFORM EXCHANGE-IO
+               PERFORM SCAN-SAVE-RECORD UNTIL IO-STATUS NOT = '00'
+               MOVE 'F' TO IO-ACTION
+               PERFORM EXCHANGE-IO
+               IF HAVE-SAVE = 1 AND IO-STATUS = '00'
+                   MOVE LATEST-STATE TO STATE-IMAGE
+                   MOVE LATEST-BANK-1 TO STORY-BANK-1
+                   MOVE LATEST-BANK-2 TO STORY-BANK-2
+                   MOVE LATEST-BANK-3 TO STORY-BANK-3
+                   MOVE LATEST-BANK-4 TO STORY-BANK-4
+                   MOVE LATEST-BANK-5 TO STORY-LOW-5
+                   MOVE 1 TO BRANCH-TEST
+               END-IF
+           END-IF.
+
+       SCAN-SAVE-RECORD.
+           IF IO-BUFFER = SAVE-HEADER
+               MOVE ORIGINAL-BANK-1 TO SAVE-BANK-1
+               MOVE ORIGINAL-BANK-2 TO SAVE-BANK-2
+               MOVE ORIGINAL-BANK-3 TO SAVE-BANK-3
+               MOVE ORIGINAL-BANK-4 TO SAVE-BANK-4
+               MOVE ORIGINAL-BANK-5 TO SAVE-BANK-5
+               MOVE 1 TO SAVE-INDEX
+           ELSE
+           IF SAVE-INDEX = SAVE-FOOTER-INDEX
+               IF IO-BUFFER = SAVE-END
+                   MOVE SAVE-STATE TO LATEST-STATE
+                   MOVE SAVE-BANK-1 TO LATEST-BANK-1
+                   MOVE SAVE-BANK-2 TO LATEST-BANK-2
+                   MOVE SAVE-BANK-3 TO LATEST-BANK-3
+                   MOVE SAVE-BANK-4 TO LATEST-BANK-4
+                   MOVE SAVE-BANK-5 TO LATEST-BANK-5
+                   MOVE 1 TO HAVE-SAVE
+               END-IF
+               MOVE 0 TO SAVE-INDEX
+           ELSE
+           IF SAVE-INDEX > 0
+               PERFORM LOCATE-SAVE-ROW
+               PERFORM READ-SAVE-ROW
+               ADD 1 TO SAVE-INDEX
+           END-IF END-IF END-IF
+           PERFORM EXCHANGE-IO.
+
+       LOCATE-SAVE-ROW.
+           IF SAVE-INDEX <= 226
+               MOVE 0 TO SAVE-BANK-NUMBER
+               MOVE SAVE-INDEX TO SAVE-ROW-NUMBER
+           ELSE
+               COMPUTE SAVE-ROW-NUMBER = SAVE-INDEX - 227
+               DIVIDE SAVE-ROW-NUMBER BY 200 GIVING SAVE-BANK-NUMBER
+                   REMAINDER SAVE-ROW-NUMBER
+               ADD 1 TO SAVE-BANK-NUMBER SAVE-ROW-NUMBER
+           END-IF.
+
+       WRITE-SAVE-ROW.
+           IF SAVE-BANK-NUMBER = 0
+               MOVE STATE-RECORD(SAVE-ROW-NUMBER) TO IO-BUFFER
+           ELSE
+           IF SAVE-BANK-NUMBER = 1
+               MOVE BANK-RECORD-1(SAVE-ROW-NUMBER) TO IO-BUFFER
+           ELSE
+           IF SAVE-BANK-NUMBER = 2
+               MOVE BANK-RECORD-2(SAVE-ROW-NUMBER) TO IO-BUFFER
+           ELSE
+           IF SAVE-BANK-NUMBER = 3
+               MOVE BANK-RECORD-3(SAVE-ROW-NUMBER) TO IO-BUFFER
+           ELSE
+           IF SAVE-BANK-NUMBER = 4
+               MOVE BANK-RECORD-4(SAVE-ROW-NUMBER) TO IO-BUFFER
+           ELSE
+               MOVE BANK-RECORD-5(SAVE-ROW-NUMBER) TO IO-BUFFER
+           END-IF END-IF END-IF END-IF END-IF.
+
+       READ-SAVE-ROW.
+           IF SAVE-BANK-NUMBER = 0
+               MOVE IO-BUFFER TO STATE-RECORD(SAVE-ROW-NUMBER)
+           ELSE
+           IF SAVE-BANK-NUMBER = 1
+               MOVE IO-BUFFER TO BANK-RECORD-1(SAVE-ROW-NUMBER)
+           ELSE
+           IF SAVE-BANK-NUMBER = 2
+               MOVE IO-BUFFER TO BANK-RECORD-2(SAVE-ROW-NUMBER)
+           ELSE
+           IF SAVE-BANK-NUMBER = 3
+               MOVE IO-BUFFER TO BANK-RECORD-3(SAVE-ROW-NUMBER)
+           ELSE
+           IF SAVE-BANK-NUMBER = 4
+               MOVE IO-BUFFER TO BANK-RECORD-4(SAVE-ROW-NUMBER)
+           ELSE
+               MOVE IO-BUFFER TO BANK-RECORD-5(SAVE-ROW-NUMBER)
+           END-IF END-IF END-IF END-IF END-IF.

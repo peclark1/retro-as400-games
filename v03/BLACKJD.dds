@@ -1,0 +1,36 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 26'BLACKJACK/400'
+     A                                      COLOR(WHT)
+     A                                  4  5'DEALER:'
+     A            DEALTXT       36A  O  5  5
+     A                                      COLOR(WHT)
+     A                                  6  5'TOTAL:'
+     A            DTOTAL         2A  O  6 13
+     A                                      COLOR(WHT)
+     A                                  8  5'YOUR HAND:'
+     A            PLAYTXT       36A  O  9  5
+     A                                      COLOR(WHT)
+     A                                 10  5'TOTAL:'
+     A            PTOTAL         2A  O 10 13
+     A                                      COLOR(WHT)
+     A                                 12  5'WINS:'
+     A            WINCNT         3A  O 12 12
+     A                                      COLOR(WHT)
+     A                                 12 22'LOSSES:'
+     A            LOSECNT        3A  O 12 31
+     A                                      COLOR(WHT)
+     A                                 12 41'PUSHES:'
+     A            PUSHCNT        3A  O 12 50
+     A                                      COLOR(WHT)
+     A                                 15  5'H=HIT S=STAND'
+     A                                 17  5'CHOICE:'
+     A            SEL            1A  B 17 14
+     A                                      DSPATR(UL)
+     A                                 19  5'STATUS:'
+     A            MSGTXT        60A  O 20  5
+     A                                      COLOR(WHT)
+     A                                 23  5'F3=EXIT F5=NEW GAME'
+     A                                      COLOR(WHT)

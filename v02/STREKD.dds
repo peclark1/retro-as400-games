@@ -1,0 +1,73 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 23'STAR TREK/400 - PATROL'
+     A                                      COLOR(WHT)
+     A                                  4  4'STARDATE:'
+     A            SDTXT          4A  O  4 15
+     A                                      COLOR(WHT)
+     A                                  4 25'SECTOR:'
+     A            CURSEC         1A  O  4 34
+     A                                      COLOR(WHT)
+     A                                  6  4'ENERGY:'
+     A            ENGTXT         4A  O  6 13
+     A                                      COLOR(WHT)
+     A                                  6 24'TORPEDOES:'
+     A            TORPTXT        2A  O  6 36
+     A                                      COLOR(WHT)
+     A                                  6 47'ENEMIES:'
+     A            ENEMTXT        1A  O  6 57
+     A                                      COLOR(WHT)
+     A                                  8  4'TACTICAL MAP'
+     A                                  8 42'K=KLINGON  B=BASE  .=EMPTY'
+     A                                  9  4'+-------+-------+-------+'
+     A                                 10  4'| 1:'
+     A            SQ1            1A  O 10  9
+     A                                      COLOR(WHT)
+     A                                 10 12'| 2:'
+     A            SQ2            1A  O 10 17
+     A                                      COLOR(WHT)
+     A                                 10 20'| 3:'
+     A            SQ3            1A  O 10 25
+     A                                      COLOR(WHT)
+     A                                 10 28'|'
+     A                                 11  4'+-------+-------+-------+'
+     A                                 12  4'| 4:'
+     A            SQ4            1A  O 12  9
+     A                                      COLOR(WHT)
+     A                                 12 12'| 5:'
+     A            SQ5            1A  O 12 17
+     A                                      COLOR(WHT)
+     A                                 12 20'| 6:'
+     A            SQ6            1A  O 12 25
+     A                                      COLOR(WHT)
+     A                                 12 28'|'
+     A                                 13  4'+-------+-------+-------+'
+     A                                 14  4'| 7:'
+     A            SQ7            1A  O 14  9
+     A                                      COLOR(WHT)
+     A                                 14 12'| 8:'
+     A            SQ8            1A  O 14 17
+     A                                      COLOR(WHT)
+     A                                 14 20'| 9:'
+     A            SQ9            1A  O 14 25
+     A                                      COLOR(WHT)
+     A                                 14 28'|'
+     A                                 15  4'+-------+-------+-------+'
+     A                                 10 42'1=MOVE     2=PHASERS'
+     A                                 12 42'3=TORPEDO  4=DOCK'
+     A                                 14 42'N=NEW      Q=QUIT'
+     A                                 17  4'COMMAND:'
+     A            CMD            1A  B 17 14
+     A                                      DSPATR(UL)
+     A                                 17 24'TARGET (MOVE/TORPEDO):'
+     A            TGT            1A  B 17 48
+     A                                      DSPATR(UL)
+     A                                 19  4'STATUS:'
+     A            MSGTXT        60A  O 20  4
+     A                                      COLOR(WHT)
+     A            ALERTMSG      60A  O 21  4
+     A                                      COLOR(RED)
+     A                                 23  4'F3=EXIT   F5=NEW MISSION'
+     A                                      COLOR(WHT)

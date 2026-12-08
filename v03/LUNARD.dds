@@ -1,0 +1,31 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 26'LUNAR LANDER/400'
+     A                                      COLOR(WHT)
+     A                                  4  5'ALTITUDE:'
+     A            ALTTXT         6A  O  4 17
+     A                                      COLOR(WHT)
+     A                                  4 28'METERS'
+     A                                  6  5'VERTICAL SPEED:'
+     A            VELTXT         7A  O  6 23
+     A                                      COLOR(WHT)
+     A                                  6 33'M/S (DOWN +)'
+     A                                  8  5'FUEL:'
+     A            FUELTXT        3A  O  8 13
+     A                                      COLOR(WHT)
+     A                                  8 20'UNITS'
+     A                                 10  5'ELAPSED TURNS:'
+     A            TIMETXT        4A  O 10 22
+     A                                      COLOR(WHT)
+     A                                 12  5'THRUST 0-9; GRAVITY 3'
+     A                                 13  5'LAND AT 5 M/S OR LESS'
+     A                                 16  5'THRUST:'
+     A            SEL            1A  B 16 14
+     A                                      DSPATR(UL)
+     A                                 19  5'STATUS:'
+     A            MSGTXT        60A  O 20  5
+     A                                      COLOR(WHT)
+     A                                 23  5'F3=EXIT F5=NEW GAME'
+     A                                      COLOR(WHT)

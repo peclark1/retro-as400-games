@@ -1,0 +1,37 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 26'HUNT THE WUMPUS/400'
+     A                                      COLOR(WHT)
+     A                                  4  5'YOU ARE IN ROOM:'
+     A            ROOMTXT        2A  O  4 24
+     A                                      COLOR(WHT)
+     A                                  6  5'TUNNELS LEAD TO:'
+     A            EXIT1          2A  O  6 24
+     A                                      COLOR(WHT)
+     A            EXIT2          2A  O  6 30
+     A                                      COLOR(WHT)
+     A            EXIT3          2A  O  6 36
+     A                                      COLOR(WHT)
+     A                                  8  5'ARROWS LEFT:'
+     A            ARROWS         1A  O  8 20
+     A                                      COLOR(WHT)
+     A            WARN1         40A  O 10  5
+     A                                      COLOR(WHT)
+     A            WARN2         40A  O 11  5
+     A                                      COLOR(WHT)
+     A            WARN3         40A  O 12  5
+     A                                      COLOR(WHT)
+     A                                 14  5'M=MOVE S=SHOOT'
+     A                                 16  5'ACTION:'
+     A            SEL            1A  B 16 14
+     A                                      DSPATR(UL)
+     A                                 16 24'ROOM:'
+     A            TARGET         2A  B 16 32
+     A                                      DSPATR(UL)
+     A                                 19  5'STATUS:'
+     A            MSGTXT        60A  O 20  5
+     A                                      COLOR(WHT)
+     A                                 23  5'F3=EXIT F5=NEW GAME'
+     A                                      COLOR(WHT)

@@ -1,0 +1,1297 @@
+{
+  "title": "Escape from the Rochester Lab, 1988",
+  "fiction": "Fictional engineering adventure inspired by AS/400 preservation; not a reconstruction of IBM facilities or service procedures.",
+  "start": 10,
+  "capacity": 12,
+  "finish": 20,
+  "rooms": [
+    {
+      "id": 1,
+      "name": "LOBBY",
+      "description": "A wall clock reads 8 PM. The launch demo is tomorrow."
+    },
+    {
+      "id": 2,
+      "name": "SECURITY",
+      "description": "A night guard sorts visitor badges."
+    },
+    {
+      "id": 3,
+      "name": "MAIL ROOM",
+      "description": "Mail baskets overflow with engineering memos."
+    },
+    {
+      "id": 4,
+      "name": "ENGINEER OFFICE",
+      "description": "A desk lamp illuminates a battered notebook."
+    },
+    {
+      "id": 5,
+      "name": "DOCUMENTATION",
+      "description": "Shelves hold hardware and software manuals."
+    },
+    {
+      "id": 6,
+      "name": "CONFERENCE ROOM",
+      "description": "The demonstration agenda is pinned to a board."
+    },
+    {
+      "id": 7,
+      "name": "RECEIVING",
+      "description": "Wooden crates are stacked by the loading door."
+    },
+    {
+      "id": 8,
+      "name": "PARTS STORE",
+      "description": "Bins contain cables, screws and spare parts."
+    },
+    {
+      "id": 9,
+      "name": "WORKSHOP",
+      "description": "A bench holds tools and a dismantled tape drive."
+    },
+    {
+      "id": 10,
+      "name": "COMPUTER LAB",
+      "description": "A silent B10 stands beside a 5250 console."
+    },
+    {
+      "id": 11,
+      "name": "DIAGNOSTICS LAB",
+      "description": "A logic analyzer waits beside a test fixture."
+    },
+    {
+      "id": 12,
+      "name": "HARDWARE LAB",
+      "description": "Prototype boards cover the worktables."
+    },
+    {
+      "id": 13,
+      "name": "MEDIA PREP",
+      "description": "A cartridge inspection station sits under a lamp."
+    },
+    {
+      "id": 14,
+      "name": "TAPE ARCHIVE",
+      "description": "Shelves of labeled cartridges disappear into the gloom."
+    },
+    {
+      "id": 15,
+      "name": "DISK LAB",
+      "description": "Disk units and a configuration worksheet fill the bench."
+    },
+    {
+      "id": 16,
+      "name": "CONSOLE ROOM",
+      "description": "Twinax terminals line the wall. One has a loose cable."
+    },
+    {
+      "id": 17,
+      "name": "SOFTWARE LIBRARY",
+      "description": "Licensed program media fill the cabinets."
+    },
+    {
+      "id": 18,
+      "name": "BUILD ROOM",
+      "description": "A terminal is ready for an application build."
+    },
+    {
+      "id": 19,
+      "name": "SYSTEM 36 LAB",
+      "description": "A System/36 hums beside a diskette cabinet."
+    },
+    {
+      "id": 20,
+      "name": "SYSTEM 38 LAB",
+      "description": "A System/38 occupies much of this room."
+    },
+    {
+      "id": 21,
+      "name": "NETWORK LAB",
+      "description": "A cable map covers the wall beside a patch panel."
+    },
+    {
+      "id": 22,
+      "name": "PRINTER ROOM",
+      "description": "A 3812 printer stands beside a stack of paper."
+    },
+    {
+      "id": 23,
+      "name": "DEMO STAGING",
+      "description": "A demonstration station waits for a working system."
+    },
+    {
+      "id": 24,
+      "name": "TRAINING ROOM",
+      "description": "A chalkboard holds notes from yesterday's rehearsal."
+    },
+    {
+      "id": 25,
+      "name": "BREAK ROOM",
+      "description": "A cold pot of coffee sits beside a vending machine."
+    },
+    {
+      "id": 26,
+      "name": "SERVICE OFFICE",
+      "description": "Field service binders and a telephone cover the desk."
+    },
+    {
+      "id": 27,
+      "name": "QUALITY LAB",
+      "description": "A test engineer checks the overnight acceptance list."
+    },
+    {
+      "id": 28,
+      "name": "STORAGE",
+      "description": "A forgotten cabinet holds miscellaneous equipment."
+    },
+    {
+      "id": 29,
+      "name": "MANAGER OFFICE",
+      "description": "The manager left an envelope marked URGENT."
+    },
+    {
+      "id": 30,
+      "name": "AUDITORIUM",
+      "description": "Empty chairs face the stage. The clock keeps ticking."
+    }
+  ],
+  "exits": [
+    {
+      "from": 1,
+      "to": 2,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 2,
+      "to": 1,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 3,
+      "to": 2,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 3,
+      "to": 4,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 4,
+      "to": 3,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 5,
+      "to": 4,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 5,
+      "to": 6,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 6,
+      "to": 5,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 1,
+      "to": 7,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 7,
+      "to": 1,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 2,
+      "to": 8,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 8,
+      "to": 2,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 3,
+      "to": 9,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 9,
+      "to": 3,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 4,
+      "to": 10,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 10,
+      "to": 4,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 5,
+      "to": 11,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 11,
+      "to": 5,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 6,
+      "to": 12,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 12,
+      "to": 6,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 7,
+      "to": 8,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 8,
+      "to": 7,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 9,
+      "to": 8,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 9,
+      "to": 10,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 10,
+      "to": 9,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 11,
+      "to": 10,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 11,
+      "to": 12,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 12,
+      "to": 11,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 7,
+      "to": 13,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 13,
+      "to": 7,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 8,
+      "to": 14,
+      "direction": "S",
+      "gate": 1
+    },
+    {
+      "from": 14,
+      "to": 8,
+      "direction": "N",
+      "gate": 1
+    },
+    {
+      "from": 9,
+      "to": 15,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 15,
+      "to": 9,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 10,
+      "to": 16,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 16,
+      "to": 10,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 11,
+      "to": 17,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 17,
+      "to": 11,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 12,
+      "to": 18,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 18,
+      "to": 12,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 13,
+      "to": 14,
+      "direction": "E",
+      "gate": 1
+    },
+    {
+      "from": 14,
+      "to": 13,
+      "direction": "W",
+      "gate": 1
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "direction": "E",
+      "gate": 1
+    },
+    {
+      "from": 15,
+      "to": 14,
+      "direction": "W",
+      "gate": 1
+    },
+    {
+      "from": 15,
+      "to": 16,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 16,
+      "to": 15,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 17,
+      "to": 16,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 17,
+      "to": 18,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 18,
+      "to": 17,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 13,
+      "to": 19,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 19,
+      "to": 13,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 14,
+      "to": 20,
+      "direction": "S",
+      "gate": 1
+    },
+    {
+      "from": 20,
+      "to": 14,
+      "direction": "N",
+      "gate": 1
+    },
+    {
+      "from": 15,
+      "to": 21,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 21,
+      "to": 15,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 16,
+      "to": 22,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 22,
+      "to": 16,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 17,
+      "to": 23,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 23,
+      "to": 17,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 18,
+      "to": 24,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 24,
+      "to": 18,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 19,
+      "to": 20,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 20,
+      "to": 19,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 20,
+      "to": 21,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 21,
+      "to": 20,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 21,
+      "to": 22,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 22,
+      "to": 21,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 22,
+      "to": 23,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 23,
+      "to": 22,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 23,
+      "to": 24,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 24,
+      "to": 23,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 19,
+      "to": 25,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 25,
+      "to": 19,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 20,
+      "to": 26,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 26,
+      "to": 20,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 21,
+      "to": 27,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 27,
+      "to": 21,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 22,
+      "to": 28,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 28,
+      "to": 22,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 23,
+      "to": 29,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 29,
+      "to": 23,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 24,
+      "to": 30,
+      "direction": "S",
+      "gate": 0
+    },
+    {
+      "from": 30,
+      "to": 24,
+      "direction": "N",
+      "gate": 0
+    },
+    {
+      "from": 25,
+      "to": 26,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 26,
+      "to": 25,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 26,
+      "to": 27,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 27,
+      "to": 26,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 27,
+      "to": 28,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 28,
+      "to": 27,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 28,
+      "to": 29,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 29,
+      "to": 28,
+      "direction": "W",
+      "gate": 0
+    },
+    {
+      "from": 29,
+      "to": 30,
+      "direction": "E",
+      "gate": 0
+    },
+    {
+      "from": 30,
+      "to": 29,
+      "direction": "W",
+      "gate": 0
+    }
+  ],
+  "objects": [
+    {
+      "id": 1,
+      "name": "BADGE",
+      "room": 2,
+      "description": "A staff badge. The archive key is in the office."
+    },
+    {
+      "id": 2,
+      "name": "MEMO",
+      "room": 3,
+      "description": "The demo requires IPL, a compiled program and printed output."
+    },
+    {
+      "id": 3,
+      "name": "KEY",
+      "room": 4,
+      "description": "The archive key. A tag reads MEDIA ARCHIVE."
+    },
+    {
+      "id": 4,
+      "name": "NOTEBOOK",
+      "room": 4,
+      "description": "Check the MFIoP, disk setup and tape drive first."
+    },
+    {
+      "id": 5,
+      "name": "SERVICE MANUAL",
+      "room": 5,
+      "description": "Use diagnostics to identify the faulty board before fitting it."
+    },
+    {
+      "id": 6,
+      "name": "AGENDA",
+      "room": 6,
+      "description": "The demo starts at 9 AM. A working backup earns credit."
+    },
+    {
+      "id": 7,
+      "name": "CRATE LABEL",
+      "room": 7,
+      "description": "Prototype boards were sent to the hardware lab."
+    },
+    {
+      "id": 8,
+      "name": "BAND",
+      "room": 8,
+      "description": "A new cartridge drive belt, sealed in a small bag."
+    },
+    {
+      "id": 9,
+      "name": "TOOLKIT",
+      "room": 9,
+      "description": "Tools suitable for the tape drive and boards."
+    },
+    {
+      "id": 10,
+      "name": "TEST CARTRIDGE",
+      "room": 11,
+      "description": "A scratch cartridge for checking the repaired tape drive."
+    },
+    {
+      "id": 11,
+      "name": "MFIOP CARD",
+      "room": 12,
+      "description": "A spare multifunction I/O daughter card, marked TESTED."
+    },
+    {
+      "id": 12,
+      "name": "CLEANING KIT",
+      "room": 13,
+      "description": "Supplies for inspecting and cleaning cartridge media."
+    },
+    {
+      "id": 13,
+      "name": "SAVSYS",
+      "room": 14,
+      "description": "A damaged SAVSYS cartridge. It needs careful recovery."
+    },
+    {
+      "id": 14,
+      "name": "DISK WORKSHEET",
+      "room": 15,
+      "description": "Expected load-source disk configuration and VPD values."
+    },
+    {
+      "id": 15,
+      "name": "TWINAX CABLE",
+      "room": 16,
+      "description": "A spare twinax cable for the console connection."
+    },
+    {
+      "id": 16,
+      "name": "MULIC",
+      "room": 17,
+      "description": "A cartridge labeled machine internal code for the B10."
+    },
+    {
+      "id": 17,
+      "name": "COBOL TAPE",
+      "room": 17,
+      "description": "Licensed COBOL compiler distribution cartridge."
+    },
+    {
+      "id": 18,
+      "name": "DEMO SOURCE",
+      "room": 18,
+      "description": "Source for the inventory demonstration application."
+    },
+    {
+      "id": 19,
+      "name": "S36 DISKETTE",
+      "room": 19,
+      "description": "A System/36 demo diskette. A historical exhibit."
+    },
+    {
+      "id": 20,
+      "name": "S38 MANUAL",
+      "room": 20,
+      "description": "A manual describing the System/38 machine interface."
+    },
+    {
+      "id": 21,
+      "name": "CABLE MAP",
+      "room": 21,
+      "description": "Console and printer connections are marked in red."
+    },
+    {
+      "id": 22,
+      "name": "PAPER",
+      "room": 22,
+      "description": "A sealed ream of printer paper."
+    },
+    {
+      "id": 23,
+      "name": "DEMO SCRIPT",
+      "room": 23,
+      "description": "The checklist: run the application and show the report."
+    },
+    {
+      "id": 24,
+      "name": "TRAINING NOTES",
+      "room": 24,
+      "description": "The rehearsal notes suggest preparing a spare SAVSYS."
+    },
+    {
+      "id": 25,
+      "name": "COFFEE",
+      "room": 25,
+      "description": "A cup of coffee. It has been sitting here for hours."
+    },
+    {
+      "id": 26,
+      "name": "SRC GUIDE",
+      "room": 26,
+      "description": "A reference for interpreting system reference codes."
+    },
+    {
+      "id": 27,
+      "name": "TEST LIST",
+      "room": 27,
+      "description": "Acceptance list includes console, disk and printer tests."
+    },
+    {
+      "id": 28,
+      "name": "SPARE TAPE",
+      "room": 28,
+      "description": "A blank cartridge for a backup after the system runs."
+    },
+    {
+      "id": 29,
+      "name": "LETTER",
+      "room": 29,
+      "description": "The manager wants a record of lessons from the repair."
+    },
+    {
+      "id": 30,
+      "name": "VISITOR PROGRAM",
+      "room": 30,
+      "description": "The program promises a live inventory demonstration."
+    }
+  ],
+  "rules": [
+    {
+      "id": 1,
+      "command": "UNLOCK ARCHIVE",
+      "room": 8,
+      "items": [
+        3
+      ],
+      "flags": [],
+      "consume": 0,
+      "points": 5,
+      "success": "The archive door is unlocked.",
+      "failure": "You need the archive key."
+    },
+    {
+      "id": 2,
+      "command": "DIAGNOSE BOARD",
+      "room": 11,
+      "items": [
+        5,
+        26
+      ],
+      "flags": [],
+      "consume": 0,
+      "points": 5,
+      "success": "Diagnostics identify the missing MFIoP daughter card.",
+      "failure": "Bring the service manual and SRC guide."
+    },
+    {
+      "id": 3,
+      "command": "FIT CARD",
+      "room": 10,
+      "items": [
+        11,
+        9
+      ],
+      "flags": [
+        2
+      ],
+      "consume": 11,
+      "points": 5,
+      "success": "The tested MFIoP card is fitted.",
+      "failure": "Diagnose the board and bring the card and tools."
+    },
+    {
+      "id": 4,
+      "command": "FIX DRIVE",
+      "room": 10,
+      "items": [
+        8,
+        9
+      ],
+      "flags": [],
+      "consume": 8,
+      "points": 5,
+      "success": "The new band is fitted. The drive turns smoothly.",
+      "failure": "Bring the replacement band and toolkit."
+    },
+    {
+      "id": 5,
+      "command": "TEST DRIVE",
+      "room": 10,
+      "items": [
+        10
+      ],
+      "flags": [
+        4
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "The scratch cartridge reads correctly.",
+      "failure": "Repair the drive and bring the test cartridge."
+    },
+    {
+      "id": 6,
+      "command": "RECOVER TAPE",
+      "room": 13,
+      "items": [
+        13,
+        12
+      ],
+      "flags": [
+        5
+      ],
+      "consume": 12,
+      "points": 5,
+      "success": "Careful inspection recovers the SAVSYS cartridge.",
+      "failure": "Test the drive and bring SAVSYS and the cleaning kit."
+    },
+    {
+      "id": 7,
+      "command": "CONFIGURE DISK",
+      "room": 15,
+      "items": [
+        14,
+        26
+      ],
+      "flags": [
+        3
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "The load-source configuration is corrected.",
+      "failure": "Fit the card and bring the worksheet and SRC guide."
+    },
+    {
+      "id": 8,
+      "command": "CONNECT CONSOLE",
+      "room": 16,
+      "items": [
+        15,
+        21
+      ],
+      "flags": [
+        3
+      ],
+      "consume": 15,
+      "points": 5,
+      "success": "The twinax console is connected and ready.",
+      "failure": "Fit the card and bring the cable and cable map."
+    },
+    {
+      "id": 9,
+      "command": "LOAD MULIC",
+      "room": 10,
+      "items": [
+        16
+      ],
+      "flags": [
+        5,
+        7
+      ],
+      "consume": 16,
+      "points": 5,
+      "success": "Machine internal code is loaded.",
+      "failure": "Test the drive, configure disk and bring MULIC."
+    },
+    {
+      "id": 10,
+      "command": "LOAD SAVSYS",
+      "room": 10,
+      "items": [
+        13
+      ],
+      "flags": [
+        6,
+        9
+      ],
+      "consume": 13,
+      "points": 5,
+      "success": "The recovered system tape is loaded.",
+      "failure": "Recover SAVSYS and load the machine internal code."
+    },
+    {
+      "id": 11,
+      "command": "IPL",
+      "room": 10,
+      "items": [],
+      "flags": [
+        8,
+        10
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "OS/400 V1R1M0 - SIGN ON. The B10 is alive!",
+      "failure": "Connect the console and load the system tape."
+    },
+    {
+      "id": 12,
+      "command": "INSTALL COBOL",
+      "room": 17,
+      "items": [
+        17
+      ],
+      "flags": [
+        11
+      ],
+      "consume": 17,
+      "points": 5,
+      "success": "The COBOL compiler is installed.",
+      "failure": "IPL the B10 and bring the compiler cartridge."
+    },
+    {
+      "id": 13,
+      "command": "COMPILE DEMO",
+      "room": 18,
+      "items": [
+        18
+      ],
+      "flags": [
+        12
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "The inventory demonstration compiles without errors.",
+      "failure": "Install COBOL and bring the demo source."
+    },
+    {
+      "id": 14,
+      "command": "FIX PRINTER",
+      "room": 22,
+      "items": [
+        22,
+        21
+      ],
+      "flags": [
+        11
+      ],
+      "consume": 22,
+      "points": 5,
+      "success": "The printer is configured and loaded with paper.",
+      "failure": "IPL and bring paper and the cable map."
+    },
+    {
+      "id": 15,
+      "command": "RUN DEMO",
+      "room": 23,
+      "items": [
+        23
+      ],
+      "flags": [
+        13,
+        14
+      ],
+      "consume": 0,
+      "points": 10,
+      "success": "The application runs and the printed report is correct.",
+      "failure": "Compile the demo, fix the printer and bring the script."
+    },
+    {
+      "id": 16,
+      "command": "MAKE BACKUP",
+      "room": 10,
+      "items": [
+        28
+      ],
+      "flags": [
+        11
+      ],
+      "consume": 28,
+      "points": 5,
+      "success": "A fresh SAVSYS backup is safely prepared.",
+      "failure": "IPL and bring a blank cartridge."
+    },
+    {
+      "id": 17,
+      "command": "RECORD LESSONS",
+      "room": 29,
+      "items": [
+        29,
+        4
+      ],
+      "flags": [
+        15
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "The repair notes are filed for tomorrow's engineers.",
+      "failure": "Run the demo and bring the letter and notebook."
+    },
+    {
+      "id": 18,
+      "command": "CHECK ACCEPTANCE",
+      "room": 27,
+      "items": [
+        27
+      ],
+      "flags": [
+        15
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "The acceptance checklist is signed off.",
+      "failure": "Run the demo and bring the acceptance list."
+    },
+    {
+      "id": 19,
+      "command": "SHOW EXHIBIT",
+      "room": 30,
+      "items": [
+        19,
+        20
+      ],
+      "flags": [
+        15
+      ],
+      "consume": 0,
+      "points": 5,
+      "success": "The System/36 and System/38 exhibit is ready.",
+      "failure": "Run the demo and bring the diskette and manual."
+    },
+    {
+      "id": 20,
+      "command": "PRESENT DEMO",
+      "room": 30,
+      "items": [],
+      "flags": [
+        15
+      ],
+      "consume": 0,
+      "points": 0,
+      "success": "The audience applauds. You saved the launch demo!",
+      "failure": "Run the demo before presenting it."
+    }
+  ],
+  "aliases": {
+    "REPAIR DRIVE": "FIX DRIVE",
+    "REPLACE BAND": "FIX DRIVE",
+    "INSTALL CARD": "FIT CARD",
+    "RESTORE SYSTEM": "LOAD SAVSYS",
+    "LOAD TAPE": "LOAD SAVSYS",
+    "TAKE TAPE": "TAKE SAVSYS",
+    "GET TAPE": "TAKE SAVSYS",
+    "TAKE SAVSYS CARTRIDGE": "TAKE SAVSYS",
+    "READ MANUAL": "EXAMINE SERVICE MANUAL",
+    "OPEN ARCHIVE": "UNLOCK ARCHIVE",
+    "BOOT": "IPL",
+    "PRINT REPORT": "RUN DEMO",
+    "BACKUP": "MAKE BACKUP",
+    "DEMO": "PRESENT DEMO",
+    "GO NORTH": "N",
+    "GO SOUTH": "S",
+    "GO EAST": "E",
+    "GO WEST": "W",
+    "TAKE MANUAL": "TAKE SERVICE MANUAL",
+    "GET MANUAL": "TAKE SERVICE MANUAL",
+    "TAKE TOOLS": "TAKE TOOLKIT",
+    "GET TOOLS": "TAKE TOOLKIT",
+    "TAKE BELT": "TAKE BAND",
+    "GET BELT": "TAKE BAND",
+    "TAKE CARD": "TAKE MFIOP CARD",
+    "GET CARD": "TAKE MFIOP CARD",
+    "TAKE CABLE": "TAKE TWINAX CABLE",
+    "TAKE WORKSHEET": "TAKE DISK WORKSHEET",
+    "TAKE CLEANER": "TAKE CLEANING KIT",
+    "TAKE SCRATCH TAPE": "TAKE TEST CARTRIDGE",
+    "TAKE COMPILER": "TAKE COBOL TAPE",
+    "TAKE SOURCE": "TAKE DEMO SOURCE",
+    "TAKE SCRIPT": "TAKE DEMO SCRIPT",
+    "FIX TAPE DRIVE": "FIX DRIVE",
+    "TEST TAPE DRIVE": "TEST DRIVE",
+    "REPAIR TAPE": "RECOVER TAPE",
+    "INSTALL MFIOP": "FIT CARD",
+    "FIX DISK": "CONFIGURE DISK",
+    "FIX CONSOLE": "CONNECT CONSOLE",
+    "START SYSTEM": "IPL",
+    "BOOT SYSTEM": "IPL",
+    "LOAD CARTRIDGE": "LOAD SAVSYS",
+    "INSTALL COMPILER": "INSTALL COBOL",
+    "COMPILE PROGRAM": "COMPILE DEMO",
+    "REPAIR PRINTER": "FIX PRINTER",
+    "RUN PROGRAM": "RUN DEMO",
+    "TALK TO GUARD": "TALK",
+    "TALK TO ENGINEER": "TALK",
+    "TALK TO TECHNICIAN": "TALK",
+    "TALK TO MANAGER": "TALK",
+    "EXAMINE SYSTEM": "EXAMINE B10",
+    "LOOK AT B10": "EXAMINE B10",
+    "X B10": "EXAMINE B10",
+    "DIAGNOSE B10": "EXAMINE B10",
+    "OBJECTIVES": "TASKS",
+    "FLOOR PLAN": "MAP",
+    "GUIDED": "MODE GUIDED",
+    "STANDARD": "MODE STANDARD",
+    "EXPERT": "MODE EXPERT"
+  }
+}

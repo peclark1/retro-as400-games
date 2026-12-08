@@ -1,0 +1,31 @@
+             PGM PARM(&TAPDEV)
+/* GM6MENU - GAMES4 v0.6 menu update: option 8 runs the completed */
+/* Adventure/400.  Install the Adventure/400 tape first.          */
+             DCL VAR(&TAPDEV) TYPE(*CHAR) LEN(10)
+             DCL VAR(&STEP) TYPE(*CHAR) LEN(60)
+             MONMSG MSGID(CPF0000 MCH0000) EXEC(GOTO +
+               CMDLBL(FAILED))
+             CHGVAR VAR(&STEP) VALUE('Check GAMES4 v0.5')
+             CHKOBJ OBJ(GAMES/GAMES4) OBJTYPE(*PGM)
+             CHKOBJ OBJ(GAMES/GAMES42D) OBJTYPE(*FILE)
+             CHGVAR VAR(&STEP) VALUE('Check Adventure/400 installed')
+             CHKOBJ OBJ(ADVENT/ADVENTCL) OBJTYPE(*PGM)
+             CHKOBJ OBJ(ADVENT/ADVENT) OBJTYPE(*PGM)
+             CHKOBJ OBJ(ADVENT/ADVENTD) OBJTYPE(*FILE)
+             CHKOBJ OBJ(ADVENT/CAVEDB) OBJTYPE(*FILE)
+             CHKOBJ OBJ(ADVENT/ASAVE) OBJTYPE(*FILE)
+             CHGVAR VAR(&STEP) VALUE('Import GAMES4')
+             CPYFRMTAP FROMFILE(QSYS/QSYSTAP) +
+               TOFILE(GAMES/QCLSRC) FROMSEQNBR(2) +
+               FROMLABEL(GAMES4) TOMBR(GAMES4) +
+               FROMDEV(&TAPDEV) FROMREELS(*SL 1) FROMRCDLEN(80) +
+               FROMBLKLEN(2560) FROMRCDBLK(*FB) FROMVOL(SOURCE) +
+               FROMENDOPT(*REWIND) MBROPT(*REPLACE) NBRRCDS(110)
+             CHGVAR VAR(&STEP) VALUE('Compile updated GAMES4')
+             CRTCLPGM PGM(GAMES/GAMES4) SRCFILE(GAMES/QCLSRC) +
+               SRCMBR(GAMES4) REPLACE(*YES)
+             SNDPGMMSG MSG('GAMES4 ADVENTURE/400 MENU UPDATE COMPLETE')
+             RETURN
+ FAILED:     SNDPGMMSG MSG(&STEP)
+             SNDPGMMSG MSG('UPDATE STOPPED. SEE JOB LOG.')
+             ENDPGM

@@ -1,0 +1,45 @@
+--- a/wand1.c	2026-12-07 10:22:19.825651008 -0600
++++ b/wand1.c	2026-12-07 10:50:12.022998246 -0600
+@@ -4,6 +4,10 @@
+ #include	<time.h>
+ #include	<unistd.h>
+ #include	"wanddef.h"
++/* port reference: the V7 Unix rand(), so runs are reproducible everywhere */
++static unsigned int v7randx;
++#define srand(x) (v7randx = (x))
++#define rand() ((int)((v7randx = v7randx * 1103515245u + 12345u) & 0x7fffffff))
+ /*
+ **      WANDER -- Non-deterministic fantasy story tool
+ ** Copyright (c) 1978 by Peter S. Langston - New  York,  N.Y.
+--- a/wand2.c	2026-12-07 10:22:19.825651008 -0600
++++ b/wand2.c	2026-12-07 10:50:12.022067443 -0600
+@@ -89,7 +89,7 @@
+ 	    if (pre == (char *) 0) {           /* implies location description */
+ 		cp = cpyn(buf, thereis[class(wp)], sizeof(buf) - 1);
+ 	    } else {                             /* not a location description */
+-		cp = strncpy(buf, pre, sizeof(buf) - 1);
++		cp = cpyn(buf, pre, sizeof(buf) - 1);	/* port fix: was strncpy(), whose result is buf itself */
+ 		if (wp->w_flg & W_DONLY)
+ 		    wp++;
+ 	    }
+--- a/wanddef.h	2026-12-07 10:22:19.825651008 -0600
++++ b/wanddef.h	2026-12-07 10:28:48.062378889 -0600
+@@ -12,8 +12,7 @@
+ **          (also check `wandglb.c' for other modifiable parameters).
+ */
+ 
+-#define GAMESPATH(X)	"/Users/psl/Games+Toys/X"
+-#define	WANDPATH(X)	GAMESPATH(Wander/X)			  /* (MOD) */
++#define	WANDPATH(X)	"./worlds/" #X			  /* (MOD) */
+ 
+ 		      /* numbers in [] are #bytes data space used for each */
+ #define MAXLOCS     1024                        /* [2] max locations (MOD) */
+@@ -122,7 +121,7 @@
+ #define FRESTORE    2
+ #define FMAINRES    3
+ 
+-struct  paramstr {
++extern struct  paramstr {
+ 	int     p_pathlength;	// the size of buffers
+ 	int	p_histlen;	// how many commands we save in history
+ 	int	p_histi;	// where the next command goes in the history buffer

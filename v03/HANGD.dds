@@ -1,0 +1,28 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 29'HANGMAN/400'
+     A                                      COLOR(WHT)
+     A                                  4  5'CATEGORY: COMPUTERS'
+     A                                  6  5'SECRET WORD:'
+     A            WORDTXT       12A  O  7  5
+     A                                      COLOR(WHT)
+     A                                  9  5'ALPHABET:'
+     A                                 10  5'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+     A            USEDTXT       26A  O 11  5
+     A                                      COLOR(WHT)
+     A                                 13  5'WRONG GUESSES LEFT:'
+     A            LEFTTXT        1A  O 13 26
+     A                                      COLOR(WHT)
+     A                                 15  5'GUESS A LETTER:'
+     A            SEL            1A  B 15 22
+     A                                      DSPATR(UL)
+     A                                 17  5'STATUS:'
+     A            MSGTXT        60A  O 18  5
+     A                                      COLOR(WHT)
+     A                                 20  5'ANSWER:'
+     A            ANSWER        12A  O 20 14
+     A                                      COLOR(RED)
+     A                                 23  5'F3=EXIT F5=NEW WORD'
+     A                                      COLOR(WHT)

@@ -1,0 +1,24 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GUIDE
+     A                                      CA03(03)
+     A            TITLE         70A  O  2  5
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            L01           70A  O  4  5
+     A            L02           70A  O  5  5
+     A            L03           70A  O  6  5
+     A            L04           70A  O  7  5
+     A            L05           70A  O  8  5
+     A            L06           70A  O  9  5
+     A            L07           70A  O 10  5
+     A            L08           70A  O 11  5
+     A            L09           70A  O 12  5
+     A            L10           70A  O 13  5
+     A            L11           70A  O 14  5
+     A            L12           70A  O 15  5
+     A            L13           70A  O 16  5
+     A            L14           70A  O 17  5
+     A            L15           70A  O 18  5
+     A            L16           70A  O 19  5
+     A            L17           70A  O 20  5
+     A                                 23  5'ENTER OR F3=RETURN TO MENU'

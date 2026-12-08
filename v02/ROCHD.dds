@@ -1,0 +1,44 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 19'ROCHESTER LAB - 1988'
+     A                                      COLOR(WHT)
+     A                                  4  4'LOCATION:'
+     A            ROOMTXT       60A  O  5  4
+     A                                      COLOR(WHT)
+     A            ITEMTXT       60A  O  6  4
+     A                                      COLOR(WHT)
+     A                                  8  4'EXITS:'
+     A            EXITTXT       60A  O  9  4
+     A                                      COLOR(WHT)
+     A                                 11  4'INVENTORY (Y/N)'
+     A                                 12  4'KEY:'
+     A            KEYFLAG        1A  O 12 10
+     A                                      COLOR(WHT)
+     A                                 12 16'TAPE:'
+     A            TAPEFLAG       1A  O 12 23
+     A                                      COLOR(WHT)
+     A                                 12 29'BAND:'
+     A            BANDFLAG       1A  O 12 36
+     A                                      COLOR(WHT)
+     A                                 13  4'DRIVE FIXED:'
+     A            FIXFLAG        1A  O 13 18
+     A                                      COLOR(WHT)
+     A                                 13 29'TAPE LOADED:'
+     A            LOADFLAG       1A  O 13 43
+     A                                      COLOR(WHT)
+     A                                 15  4'LAST COMMAND:'
+     A            LASTCMD       24A  O 15 19
+     A                                      COLOR(WHT)
+     A                                 17  4'COMMAND:'
+     A            CMD           24A  B 17 14
+     A                                      DSPATR(UL)
+     A                                 19  4'STATUS:'
+     A            MSGTXT        60A  O 20  4
+     A                                      COLOR(WHT)
+     A            ALERTMSG      60A  O 21  4
+     A                                      COLOR(RED)
+     A                                 23  4'F3=EXIT F5=NEW GAME'
+     A                                      COLOR(WHT)
+     A                                 23 35'TYPE HELP'

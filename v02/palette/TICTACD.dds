@@ -1,0 +1,60 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GAME
+     A                                      CA03(03)
+     A                                      CA05(05)
+     A                                  2 28'TIC-TAC-TOE/400'
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A                                  4 22'YOU ARE X - COMPUTER IS O'
+     A                                  6 24'+-------+-------+-------+'
+     A                                  7 24'|'
+     A                                  7 32'|'
+     A                                  7 40'|'
+     A                                  7 48'|'
+     A            SQ1            1A  O  7 28
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            SQ2            1A  O  7 36
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            SQ3            1A  O  7 44
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A                                  9 24'+-------+-------+-------+'
+     A                                 10 24'|'
+     A                                 10 32'|'
+     A                                 10 40'|'
+     A                                 10 48'|'
+     A            SQ4            1A  O 10 28
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            SQ5            1A  O 10 36
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            SQ6            1A  O 10 44
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A                                 12 24'+-------+-------+-------+'
+     A                                 13 24'|'
+     A                                 13 32'|'
+     A                                 13 40'|'
+     A                                 13 48'|'
+     A            SQ7            1A  O 13 28
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            SQ8            1A  O 13 36
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A            SQ9            1A  O 13 44
+     A                                      COLOR(WHT)
+     A                                      DSPATR(HI)
+     A                                 15 24'+-------+-------+-------+'
+     A                                 17  5'MOVE (1-9):'
+     A            SEL            1A  B 17 20
+     A                                      DSPATR(UL)
+     A                                 19  5'STATUS:'
+     A            MSGTXT        60A  O 20  5
+     A                                      COLOR(WHT)
+     A                                 23  5'F3=EXIT   F5=NEW GAME'
+     A                                      COLOR(WHT)
+     A                                 23 35'N=NEW   Q=QUIT'

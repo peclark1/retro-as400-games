@@ -1,0 +1,89 @@
+--- a/crc.c
++++ b/crc.c
+@@ -125,12 +125,13 @@
+ 
+ 	while (nr > 0)
+ 		for (p = ptr; nr--; ++p) {
+-			if (!(i = crcval >> 24 ^ *p)) {
++			/* port oracle: 32-bit arithmetic on LP64 hosts */
++			if (!(i = ((crcval >> 24) ^ (unsigned char)*p) & 0xff)) {
+ 				i = step++;
+ 				if (step >= sizeof(crctab) / sizeof(crctab[0]))
+ 					step = 0;
+ 			}
+-			crcval = (crcval << 8) ^ crctab[i];
++			crcval = ((crcval << 8) ^ crctab[i]) & 0xffffffff;
+ 		}
+ 	return crcval & 0xffffffff;	/* Mask to 32 bits. */
+ }
+--- a/init.c
++++ b/init.c
+@@ -288,7 +288,11 @@
+ startup()
+ {
+ 	demo = Start();
+-	srand((int) (time((time_t *) NULL)));	/* random seed */
++	{	/* port oracle: seed from ADVSEED when set, as the AS/400 port can */
++		extern unsigned int v7randx;
++		char *e = getenv("ADVSEED");
++		v7randx = e ? (unsigned int) atol(e) : (unsigned int) time((time_t *) NULL);
++	}
+ #if 0
+ 	srand(371);		/* non-random seed */
+ #endif
+--- a/save.c
++++ b/save.c
+@@ -49,6 +49,8 @@
+ #include "hdr.h"
+ #include "extern.h"
+ 
++extern unsigned int v7randx;	/* port oracle */
++
+ struct savestruct {
+ 	void   *address;
+ 	int     width;
+@@ -116,6 +118,10 @@
+ 	{place, sizeof(place)},
+ 	{prop, sizeof(prop)},
+ 	{tk, sizeof(tk)},
++	/* port oracle: what the AS/400 port also keeps in a saved game */
++	{abb, sizeof(abb)},
++	{hintlc, sizeof(hintlc)},
++	{&v7randx, sizeof(v7randx)},
+ 
+ 	{NULL, 0}
+ };
+--- a/wizard.c
++++ b/wizard.c
+@@ -52,6 +52,14 @@
+ #include "hdr.h"
+ #include "extern.h"
+ 
++/* port oracle: the Seventh Edition Unix rand(), reproducible on any host */
++unsigned int v7randx = 1;
++int
++v7rand()
++{
++	return ((int)((v7randx = v7randx * 1103515245u + 12345u) & 0x7fffffff));
++}
++
+ void
+ datime(d, t)
+ 	int    *d, *t;
+@@ -90,7 +98,7 @@
+ 	delay = (d - saveday) * 1440 + (t - savet);	/* good for about a
+ 							 * month     */
+ 
+-	if (delay >= latncy) {
++	if (delay >= latncy || getenv("ADVNOWAIT")) {	/* port oracle */
+ 		saved = -1;
+ 		return (FALSE);
+ 	}
+@@ -155,6 +163,6 @@
+ {
+ 	long    i;
+ 
+-	i = rand() % range;
++	i = v7rand() % range;	/* port oracle: Seventh Edition rand() */
+ 	return (i);
+ }

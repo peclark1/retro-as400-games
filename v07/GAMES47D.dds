@@ -1,0 +1,45 @@
+     A                                      DSPSIZ(24 80 *DS3)
+     A          R GMENU
+     A                                      CA03(03)
+     A                                      CF01(01)
+     A                                  2  5'GAMES7'
+     A                                  2 28'AS/400 GAMES'
+     A                                      COLOR(WHT)
+     A                                  2 69'V0.7'
+     A                                  5  8'1. TIC-TAC-TOE/400'
+     A                                  6  8'2. STAR TREK/400'
+     A                                  7  8'3. GUIDED ROCHESTER'
+     A                                  8  8'4. HANGMAN/400'
+     A                                  9  8'5. BLACKJACK/400'
+     A                                 10  8'6. LUNAR LANDER/400'
+     A                                 11  8'7. HUNT THE WUMPUS'
+     A                                 12  8'8. COLOSSAL CAVE ADVENTURE'
+     A                                 13  8'9. ZORK I'
+     A                                 14  8'10. ZORK II'
+     A                                 15  8'11. ZORK III'
+     A                                 13 28'THE GREAT UNDERGROUND'
+     A                                 13 50'EMPIRE'
+     A                                 14 28'THE WIZARD OF FROBOZZ'
+     A                                 15 28'THE DUNGEON MASTER'
+     A                                 16  8'12. CREATE ZORK SAVE LIB'
+     A                                 17  8'13. WANDER/400'
+     A                                 17 26'WORLD:'
+     A            WORLD         10A  B 17 34
+     A                                      DSPATR(UL)
+     A                                 17 46'A3 CASTLE LIBRARY TUT'
+     A                                 18  8'14. CREATE ROCHESTER SAVE'
+     A                                 18 46'90. EXIT'
+     A                                 19  5'SELECTION:'
+     A            OPT            2A  B 19 18
+     A                                      DSPATR(UL PC)
+     A                                 19 25'ZORK SAVE LIBRARY:'
+     A            SAVELIB       10A  B 19 45
+     A                                      DSPATR(UL)
+     A                                 20 20'ROCHESTER SAVE LIBRARY:'
+     A            RCHLIB        10A  B 20 45
+     A                                      DSPATR(UL)
+     A            MSGTXT        60A  O 21  5
+     A                                      COLOR(WHT)
+     A                                 23  5'F1=GAME HELP   F3=EXIT'
+     A                                      COLOR(WHT)
+     A                                 24  5'NUMBER + F1 FOR HELP'
