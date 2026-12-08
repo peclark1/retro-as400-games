@@ -4,6 +4,8 @@ Classic games and original text adventures for the IBM AS/400, written for OS/40
 
 Version 0.7 brings together **12 game titles and 15 playable games and worlds** under one menu. The collection uses fixed-format OPM COBOL/400, DDS display files, CL and native physical files. No TCP/IP, IFS, SQL, ILE or host-side game runtime is required.
 
+![GAMES7 v0.7 main menu](screenshots/games7-menu.png)
+
 ## Install and play
 
 | Distribution | Download | Requirements |
@@ -37,6 +39,38 @@ CALL PGM(GAMES/GAMES7)
 Enter a game number and press Enter, or press F1 with the number entered for its history and instructions. F3 returns to the menu. Option 90 exits.
 
 For Zork, enter a new personal save-library name and select 12 before choosing a story. For Rochester, use the separate Rochester library field and option 14 before selecting 3. Reuse the existing library on later visits. Adventure/400 uses named saves per profile in ADVENT/ASAVE. Wander uses the shared single-slot WSAVE file. Back up your saves separately.
+
+## Screenshots
+
+Actual 5250 gameplay screens. Select an image to view it at full size.
+
+| Tic-Tac-Toe/400 | Star Trek/400 |
+| --- | --- |
+| [![Tic-Tac-Toe/400](screenshots/tic-tac-toe.png)](screenshots/tic-tac-toe.png) | [![Star Trek/400](screenshots/star-trek.png)](screenshots/star-trek.png) |
+
+| Guided Rochester | Hangman/400 |
+| --- | --- |
+| [![Guided Rochester](screenshots/rochester.png)](screenshots/rochester.png) | [![Hangman/400](screenshots/hangman.png)](screenshots/hangman.png) |
+
+| Blackjack/400 | Lunar Lander/400 |
+| --- | --- |
+| [![Blackjack/400](screenshots/blackjack.png)](screenshots/blackjack.png) | [![Lunar Lander/400](screenshots/lunar-lander.png)](screenshots/lunar-lander.png) |
+
+| Hunt the Wumpus | Colossal Cave Adventure/400 |
+| --- | --- |
+| [![Hunt the Wumpus](screenshots/hunt-the-wumpus.png)](screenshots/hunt-the-wumpus.png) | [![Colossal Cave Adventure/400](screenshots/colossal-cave.png)](screenshots/colossal-cave.png) |
+
+| Zork I | Zork II |
+| --- | --- |
+| [![Zork I](screenshots/zork-i.png)](screenshots/zork-i.png) | [![Zork II](screenshots/zork-ii.png)](screenshots/zork-ii.png) |
+
+| Zork III | Wander/400 — A3 |
+| --- | --- |
+| [![Zork III](screenshots/zork-iii.png)](screenshots/zork-iii.png) | [![Wander/400 — A3](screenshots/wander-a3.png)](screenshots/wander-a3.png) |
+
+The menu also provides game history and instructions through F1.
+
+[![Wander F1 help screen](screenshots/wander-help.png)](screenshots/wander-help.png)
 
 ## About the historical games
 
