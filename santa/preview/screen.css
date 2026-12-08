@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+  font-family: "Courier New", monospace;
+  background: #101512;
+  color: #e3e9d6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  width: min(100% - 2rem, 57rem);
+  margin: clamp(1rem, 5vh, 4rem) auto;
+}
+header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 1.2rem;
+  margin-bottom: 1rem;
+}
+h1 {
+  font-size: clamp(1.7rem, 5vw, 2.8rem);
+  letter-spacing: -.07em;
+  margin: 0;
+}
+h1 span { color: #94dd89; }
+header p, .detail { color: #b0bda7; font-size: .85rem; margin: .25rem 0; }
+figure {
+  margin: 0;
+  background: #080f09;
+  border: 1px solid #537950;
+  border-radius: 12px;
+  padding: clamp(.5rem, 2.3vw, 1.35rem);
+  box-shadow: 0 0 2rem #040905;
+}
+pre {
+  margin: 0 auto;
+  width: 80ch;
+  max-width: 100%;
+  color: #a8f39b;
+  font: clamp(4.1px, 1.73vw, 16px)/1.27 "Courier New", monospace;
+  text-shadow: 0 0 .45em #4d9e48;
+  white-space: pre;
+}
+figcaption, .controls {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  flex-wrap: wrap;
+}
+figcaption {
+  justify-content: space-between;
+  color: #c2dac0;
+  margin-top: .85rem;
+  border-top: 1px solid #365039;
+  padding-top: .65rem;
+  font-size: .8rem;
+}
+.controls { margin-top: .9rem; }
+button, select {
+  border: 1px solid #627b60;
+  border-radius: 4px;
+  padding: .45rem .65rem;
+  font: inherit;
+  background: #17251a;
+  color: inherit;
+}
+button { cursor: pointer; }
+button:hover, select:hover { background: #304a32; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid #bbf2aa;
+  outline-offset: 3px;
+}
+input[type=range] {
+  min-width: 9rem;
+  flex: 1;
+  accent-color: #94dd89;
+}
+label { font-size: .85rem; margin-left: .3rem; }
+.detail { margin-top: .75rem; }

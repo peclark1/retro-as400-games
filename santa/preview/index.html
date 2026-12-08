@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Santa/400</title>
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="frames.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Santa<span>/400</span></h1>
+      <p>Christmas on the AS/400</p>
+    </header>
+    <figure aria-label="5250 animation preview">
+      <pre id="screen" aria-hidden="true"></pre>
+      <figcaption>
+        <span id="scene"></span>
+        <span id="time"></span>
+      </figcaption>
+    </figure>
+    <div class="controls">
+      <button type="button" id="play">Pause</button>
+      <button type="button" id="previous" aria-label="Previous frame">−1</button>
+      <button type="button" id="next" aria-label="Next frame">+1</button>
+      <label for="chapter">Scene</label>
+      <select id="chapter"></select>
+      <input type="range" id="position" min="0" step="1" aria-label="Frame position">
+    </div>
+    <p class="detail">24 × 80 · Monochrome · 1 frame per second</p>
+  </main>
+</body>
+</html>

@@ -63,3 +63,8 @@ See [build instructions](BUILD.md) for the source layout and tape generation pro
 Independently authored material is available under the [MIT license](LICENSE), subject to its scope. The historical components retain their respective [BSD notice](adventure/LICENSE-BSD-ADVENTURE.txt), [Zork MIT notice](zmachine/LICENSE-ZORK.txt) and [Wander GPL-3.0 license](wander/LICENSE). See [attribution and distribution terms](docs/RELEASE-LICENSING.md).
 
 This project is independent and unaffiliated with IBM or the Star Trek rights holders. No IBM OS/400 or compiler software is included.
+
+## Demonstrations
+
+- [Santa/400](santa/README.md) is a six-scene Christmas animation for V1R1,
+  with a browser preview, source installation tape and compiled runtime tape.
