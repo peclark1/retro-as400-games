@@ -15,6 +15,8 @@ Version 0.7 brings together **12 game titles and 15 playable games and worlds** 
 
 Both tapes are standard-labeled SIMH images. Use a tape device or tape-image system compatible with your AS/400 and a system without the five application libraries. The OS/400 tape device name varies by installation (for example, `TAP01` or `TAP02`). Use your actual device name throughout the [installation instructions](INSTALL.md). Verify your downloads against the [checksums](SHA256SUMS.txt).
 
+The [new precompiled installer instructions](INSTALL.md#new-precompiled-installer-tape-publication-pending) cover fresh installation, updating RETROINST, destructive replacement and tape-device troubleshooting. The new installer image is pending publication; the two existing downloads remain available.
+
 The packaged downloads are also available on the [v0.7 release page](https://github.com/peclark1/retro-as400-games/releases/tag/v0.7). After installation, enter:
 
 ```cl
