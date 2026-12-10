@@ -13,7 +13,9 @@ Version 0.7 brings together **12 game titles and 15 playable games and worlds** 
 | Ready-to-play | [Compiled runtime tape](media/as400-games-v07-runtime.tap) | OS/400 and compatible tape device; no compiler invocation |
 | Build on the AS/400 | [Complete source tape](media/as400-games-v07-fresh.tap) | OPM COBOL/400 and CL/DDS creation facilities |
 
-Both tapes are standard-labeled SIMH images. Use a compatible tape device and a clean system without the five application libraries. See [installation instructions](INSTALL.md) and [checksums](SHA256SUMS.txt). After installation, enter:
+Both tapes are standard-labeled SIMH images. Use a tape device or tape-image system compatible with your AS/400 and a system without the five application libraries. The OS/400 tape device name varies by installation (for example, `TAP01` or `TAP02`). Use your actual device name throughout the [installation instructions](INSTALL.md). Verify your downloads against the [checksums](SHA256SUMS.txt).
+
+The packaged downloads are also available on the [v0.7 release page](https://github.com/peclark1/retro-as400-games/releases/tag/v0.7). After installation, enter:
 
 ```cl
 CALL PGM(GAMES/GAMES7)

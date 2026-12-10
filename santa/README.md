@@ -31,15 +31,30 @@ one second per frame and advances on timeout. This keeps the animation
 moving without keyboard input or a busy-wait loop. It redraws the artwork
 in place with a non-deferred DDS overlay and a fixed header and footer.
 
+## Before installing
+
+Use a compatible OS/400 system, a 5250 session, sufficient authority to
+restore or create objects, and a compatible tape device. The images were
+validated on V1R1. Other releases and hardware configurations may need
+additional testing.
+
+**`TAPDEV` is a placeholder in all commands below.** Replace it with the
+actual tape device name on your AS/400, such as `TAP01`, `TAP02` or a
+locally assigned name. For example, with a device named `TAP01`, use
+`DEV(TAP01)`, `FROMDEV(TAP01)` and `PARM('TAP01')`.
+See [choosing a tape device](../INSTALL.md#choose-your-tape-device).
+Keep the supplied volume label and sequence numbers unchanged. Verify the
+image against the checksums below and mount it read-only where supported.
+
 ## Install the compiled runtime
 
-Use an OS/400 V1R1 system with `SANTA400` absent. Confirm with
+Use a system with `SANTA400` absent. Confirm with
 `CHKOBJ OBJ(QSYS/SANTA400) OBJTYPE(*LIB)` before restoring. Mount
 [`media/santa400-runtime.tap`](media/santa400-runtime.tap) read-only on
-TAP02 and enter:
+your chosen tape device and enter:
 
 ```cl
-RSTLIB SAVLIB(SANTA400) DEV(TAP02) VOL(SNTA40) SEQNBR(1) ENDOPT(*REWIND)
+RSTLIB SAVLIB(SANTA400) DEV(TAPDEV) VOL(SNTA40) SEQNBR(1) ENDOPT(*REWIND)
 CALL PGM(SANTA400/SANTA400)
 ```
 
@@ -51,14 +66,14 @@ the installed DDS, COBOL and CL source members in `SANTSRC`.
 
 Requires OPM COBOL/400, CL and DDS creation authority, and a system with
 `SANTA400` absent. Mount [`media/santa400-source.tap`](media/santa400-source.tap)
-on TAP02, then run these commands in the same Command Entry job:
+on your chosen tape device, then run these commands in the same Command Entry job. Replace `TAPDEV` in both `CPYFRMTAP` and the installer parameter:
 
 ```cl
 CRTSRCPF FILE(QTEMP/SANTABOOT) RCDLEN(92)
 ADDPFM FILE(QTEMP/SANTABOOT) MBR(SANTAIN)
-CPYFRMTAP QSYSTAP QTEMP/SANTABOOT FROMSEQNBR(1) FROMLABEL(SANTAIN) TOMBR(SANTAIN) FROMDEV(TAP02) FROMREELS(*SL) MBROPT(*REPLACE) NBRRCDS(58)
+CPYFRMTAP QSYSTAP QTEMP/SANTABOOT FROMSEQNBR(1) FROMLABEL(SANTAIN) TOMBR(SANTAIN) FROMDEV(TAPDEV) FROMREELS(*SL) MBROPT(*REPLACE) NBRRCDS(58)
 CRTCLPGM PGM(QTEMP/SANTAIN) SRCFILE(QTEMP/SANTABOOT)
-CALL PGM(QTEMP/SANTAIN) PARM('TAP02')
+CALL PGM(QTEMP/SANTAIN) PARM('TAPDEV')
 CALL PGM(SANTA400/SANTA400)
 ```
 
@@ -89,16 +104,17 @@ labels, counts and payloads. The source tape sequences are SANTAIN 58,
 SANTAD 31, SANTAFRM 38, SANTA400 44 and SCENES 1,936 records.
 
 To produce another native compiled tape, exit Santa/400 on the build
-guest and mount a new writable SIMH cartridge. On a Solstice host,
-`solstice media mk-text-tape /path/runtime.tap` creates a cartridge you can
-mount and initialize. Enter:
+system and mount a new writable compatible tape or SIMH tape image.
+Use your tape-image system's documented procedure to create an empty
+writable cartridge. Never initialize the distributed installation images.
+Replace `TAPDEV` with your actual OS/400 tape device name and enter:
 
 ```cl
-INZTAP DEV(TAP02) NEWVOL(SNTA40) CHECK(*NO)
-SAVLIB LIB(SANTA400) DEV(TAP02) VOL(SNTA40) SEQNBR(*END) ENDOPT(*REWIND)
+INZTAP DEV(TAPDEV) NEWVOL(SNTA40) CHECK(*NO)
+SAVLIB LIB(SANTA400) DEV(TAPDEV) VOL(SNTA40) SEQNBR(*END) ENDOPT(*REWIND)
 ```
 
-Copy the completed image from the host after the save finishes. OS/400
+If using a tape-image system, export the completed image after the save finishes. OS/400
 includes save metadata in the image, so a new native save can differ in
 its checksum.
 
@@ -113,7 +129,7 @@ its checksum.
   Chrome ran the preview, and the flight, delivery and greeting scenes
   were visually checked. The runtime tape's volume and library labels,
   SIMH framing, four tape marks and 11 data blocks were verified.
-- **Native V1R1 in Solstice:** The feasibility program confirmed timed
+- **Native OS/400 V1R1:** The feasibility program confirmed timed
   workstation writes and F3. The full source installer compiled the
   program on a disposable 16 MB B10-model guest. With the final artwork
   mounted, the native trace matched the browser frame data for all 88
@@ -127,6 +143,6 @@ its checksum.
   was used for the test.
 
 This project follows the fixed-format source and labeled-media techniques
-proven in [AS/400 Games](https://github.com/peclark1/as400-games). The native
+used in [Retro AS/400 Games](../README.md). The native
 timing relies on the display file's WAITRCD setting and the CL WAIT command.
 [IBM WAIT command reference](https://www.ibm.com/docs/en/i/7.6.0?topic=w-wait)

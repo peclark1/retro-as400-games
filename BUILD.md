@@ -32,11 +32,11 @@ The standalone tape builder additionally checks the Git revision of its upstream
 
 ## Runtime generation
 
-Install the complete source distribution on a clean system, exit the games and inspect the five application libraries. Ensure no personal save data or unrelated objects are present. Use a new writable compatible tape, then:
+Install the complete source distribution on a clean system, exit the games and inspect the five application libraries. Ensure no personal save data or unrelated objects are present. Use a new writable compatible tape or tape image. In the commands below, replace `TAPDEV` with the OS/400 device name for your actual tape drive (for example, `TAP01` or `TAP02`). See [choosing a tape device](INSTALL.md#choose-your-tape-device). Then:
 
 ```cl
-INZTAP DEV(TAP02) NEWVOL(GM07RT) CHECK(*NO)
-SAVLIB LIB(GAMES ADVENT ZMAC400 WANDER ROCH400) DEV(TAP02) VOL(GM07RT) SEQNBR(*END) ENDOPT(*REWIND)
+INZTAP DEV(TAPDEV) NEWVOL(GM07RT) CHECK(*NO)
+SAVLIB LIB(GAMES ADVENT ZMAC400 WANDER ROCH400) DEV(TAPDEV) VOL(GM07RT) SEQNBR(*END) ENDOPT(*REWIND)
 ```
 
 Never initialize the distributed read-only installation tape. Native saves can differ in timestamps and object metadata; validate a new save by restoring it on a separate clean system.
