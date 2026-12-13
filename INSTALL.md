@@ -1,95 +1,119 @@
-# OS/400 installation — v0.7
+# Install, upgrade, or repair AS/400 Arcade
 
-## Before installing
+The supported v0.8 cartridge is [as400-games-v08.tap.gz](media/as400-games-v08.tap.gz).
+Extract the gzip download (for example, `gzip -dk as400-games-v08.tap.gz`) before mounting. The extracted `as400-games-v08.tap` is 7,740,696 bytes. Verify its SHA-256 against [SHA256SUMS.txt](SHA256SUMS.txt). It is a standard-labeled SIMH image with volume **GM08IN**. Use the tape
+device configured for your system. TAP02 was used on the B10 V1R1 guest
+and TAP01 on the D02 V2R1 guest. Mount the cartridge read-only.
 
-For the original runtime tape and the source tape, fresh installation is required. For the new installer tape, choose fresh installation or explicit destructive replacement below. Before a fresh installation, confirm that `GAMES`, `ADVENT`, `ZMAC400`, `WANDER` and `ROCH400` are absent, for example with `CHKOBJ OBJ(QSYS/GAMES) OBJTYPE(*LIB)` for each name. Do not restore over existing game libraries or personal saves.
-
-You need a 5250 session, sufficient authority to restore or create objects, and a compatible tape device. The downloaded `.tap` files are standard-labeled SIMH tape images, not OS/400 save files. Present the image to OS/400 using your tape-image hardware or emulator, or transfer it to compatible physical tape using a tool that preserves tape records, labels and filemarks. Verify the downloaded image against [SHA256SUMS.txt](SHA256SUMS.txt) and use read-only media wherever supported.
-
-### Choose your tape device
-
-**`TAPDEV` is a placeholder in every command below.** Replace it with the actual OS/400 tape device name on your system, such as `TAP01`, `TAP02` or a locally assigned name. Check the device descriptions on your AS/400 (for example, enter `WRKDEVD` and locate your tape device), or ask your system administrator. Ensure the correct tape device is available before starting.
-
-For example, if your drive is named `TAP01`, use `DEV(TAP01)`, `FROMDEV(TAP01)` and `PARM('TAP01')`. The SCSI ID or tape-image filename is not the OS/400 device name. The volume identifiers and sequence numbers in the commands are specific to the supplied media and should not be changed.
-
-## New precompiled installer tape (publication pending)
-
-The new `as400-games-v07-reinstall.tap` image is not yet available in this public repository. If you already have a verified copy, mount it read-only, volume `GM07IN`. Otherwise use the original runtime or source tape below. The expected SHA-256 of the new installer is `588116befa8370d1f9b5c9329b464a4b05500f39afa1e65db04663c5eb98933a`. This tape supports fresh installation and explicit destructive replacement. It contains the installer library `RETROINST` followed by the five application libraries.
-
-For a fresh install, verify all six libraries are absent, then run:
+Sign on as an installation operator with authority to restore objects and
+libraries. Close Arcade, the games, and any extended menu in other jobs
+before restoring application objects. Open Command Entry and run the two
+commands below with your device name in both places.
 
 ```cl
-RSTLIB SAVLIB(RETROINST) DEV(TAPDEV) VOL(GM07IN) SEQNBR(1) ENDOPT(*REWIND)
-CALL PGM(RETROINST/INSTALL) PARM('TAPDEV')
+RSTLIB SAVLIB(ARCADINST) DEV(TAP02) VOL(GM08IN) SEQNBR(1) ENDOPT(*REWIND) MBROPT(*ALL)
+CALL PGM(ARCADINST/INSTALL) PARM('TAP02')
 ```
 
-Wait for `RETRO AS/400 GAMES INSTALL COMPLETE`, then:
+## Installation selections
+
+- **1 Fresh installation** is offered when the six application libraries
+  are absent.
+- **2 Upgrade** and **3 Repair** are offered when any application library
+  is present. Both restore the release objects. Repair can restore a
+  missing object or library and can resume after a partial installation.
+- **4 Configure player settings** opens the signed-on user's settings.
+- **5 Configure system menu** enables or removes the extended AS/400 menu.
+- **6 Display release information** and **7 Exit** are always available.
+
+The installer checks the labels of all application sequences before
+restoring them. The confirmation panel shows the selected operation,
+device and cartridge volume. The progress panel identifies the library
+being restored, and the job log records each library that completes.
+After restoration, the installer offers player setup, the extended menu,
+and immediate launch.
+
+
+## Terminal display: turquoise and yellow column separators
+
+On em34xx with the IBM 3487-HC color terminal profile, the installer
+and Arcade may show vertical lines through turquoise and yellow fields,
+including trailing blanks. These colors use basic 5250 attributes
+associated with column separators (0x30 and 0x32). This is not an
+indication of damaged game data or a failed installation.
+
+To suppress the separators in em34xx:
+
+1. Start or restart the emulated terminal while holding **Spacebar** to
+   enter the initial customization menu.
+2. Navigate to **Additional Customization**.
+3. Move the cursor to **Disable** on the **Column Separator** row and
+   press Spacebar to select it.
+4. Press **F3 (Save and Exit)**. Save the terminal profile if prompted.
+5. Return to Arcade and check the display.
+
+This setting is in the initial customization menu, not the ordinary
+Setup Display pages. Leave the color mapping unchanged and set
+Extended display to Off for normal use; PS is a diagnostic display.
+
+Owner testing confirmed that disabling Column Separator suppresses the unwanted lines on em34xx. TTerm's IBM 3179-2 profile showed dotted separators instead;
+changing its Dot Attribute setting to Spaces and reconnecting did not
+remove them. Do not assume that setting is equivalent to em34xx's
+Column Separator control.
+
+No Arcade or Solstice changes are required for this terminal-side setting.
+
+## Saves, repairs, and reruns
+
+- The restore list excludes existing `ADVENT/ASAVE`, `WANDER/WSAVE`, and
+  `GAMECFG/PLAYERS`. If one of those files is absent, the installer can
+  restore its empty template. Keep a separate copy of those files when
+  you need protection against disk loss.
+- Rochester and Zork save libraries remain where the player created them.
+  Enter the existing names in F6 after upgrading from v0.7.
+- Installer maintenance refreshes distribution programs, display files,
+  built-in data and matching source members. Extra objects outside the
+  restore list are kept. Keep custom edits to shipped source members or
+  world data in your own files.
+- On a restore error, inspect the job log, correct the issue, and run
+  Repair. A failed multi-library restore can leave some objects updated
+  already. The saved-game exclusions apply on subsequent attempts.
+- Use the native restore messages to diagnose an incorrectly mounted
+  volume, device or unavailable object. A repair cannot reconstruct
+  player records from a missing or damaged save file.
+
+For unattended restoration, run the same `RSTLIB`, then invoke the
+restore program. The second argument disables the display and the call
+returns an escape message if restoration stops.
 
 ```cl
-CALL PGM(GAMES/GAMES7)
+CALL PGM(ARCADINST/APPLY) PARM('TAP02' 'N')
 ```
 
-No compiler invocation is required. INSTALL refuses to restore if any application library already exists.
+## Extended system menu
 
-### Update an existing installer library
-
-If RETROINST is already installed, exit all installer jobs and back up any custom content. If RETROINST is your current library, use `CHGCURLIB CURLIB(QGPL)`; if it is on your user library list, remove it with `RMVLIBLE LIB(RETROINST)`. Check `DSPLIBL` first. Delete only the old installer library, then restore the new one:
+The setup prompt defaults to **Y**. Enabling it creates
+`GAMES/ARCADMAIN`, which opens with:
 
 ```cl
-DLTLIB LIB(RETROINST)
-RSTLIB SAVLIB(RETROINST) DEV(TAP02) VOL(GM07IN) SEQNBR(1) ENDOPT(*REWIND)
-CHKOBJ OBJ(RETROINST/REPLACE) OBJTYPE(*PGM)
+GO GAMES/ARCADMAIN
 ```
 
-These examples assume TAP02; substitute your actual device consistently. If deletion, restore or verification fails, stop and inspect the job log. Updating RETROINST alone does not delete the game libraries or their saves. If RETROINST is absent, omit DLTLIB.
+Option 12 launches Arcade. F3 or option 90 in Arcade returns to the
+calling menu. The extended menu keeps the IBM task numbers available on
+the selected menu layout and uses option 91 to open the original `QSYS/MAIN`. On some V1R1 systems the current detection may show options 10 and 11 even though the IBM MAIN screen does not.
+Its native selection line also accepts commands. On both tested
+releases, `CHGMNU` reported that the built-in MAIN and a duplicate were
+ineligible for changes. The installer creates the extension alongside
+IBM's menu and leaves initial menu assignments to the system operator.
 
-### Tape device troubleshooting
+If you want to use the extension as your initial menu, F23 (Shift+F11) was verified to set the current user's initial menu on V1R1. To revert, use `GO QSYS/MAIN` and F23, or have an authorized operator change the profile's INLMNU. Before removing or repairing the extension, exit it in all jobs and reset affected initial-menu assignments to a working menu. Do not delete its objects while a job is using them.
 
-**Use the same device in RSTLIB and the installer CALL.** For example, after restoring from `DEV(TAP02)`, use `PARM('TAP02')` for INSTALL or `PARM('TAP02' 'ERASE')` for REPLACE, not TAP01. Keep the same verified GM07IN image mounted read-only. If REPLACE reports `Check tape: GAMES` followed by `REPLACE STOPPED. SEE JOB LOG.`, check the device name, mounted image and job log. A failure at this initial tape check occurs before game-library deletion. Once corrected, rerun the appropriate installer call (with verified backups for REPLACE); there is no need to restore RETROINST again if it was successfully restored and verified. Do not launch GAMES7 until installation completes successfully.
+In selection 5 choose **N** to delete the extended menu or **Y** to enable
+it again. Declining during installation leaves the existing menu choice
+in place.
 
-### Replace an existing installation (destructive)
 
-**Back up and verify all existing game libraries and saved games first. Exit all game sessions.** Replacement deletes GAMES, ADVENT, ZMAC400, WANDER and ROCH400, including Adventure/400 and Wander saves stored in those libraries. Separately named Zork and Rochester personal save libraries are not deleted. There is no automatic backup or rollback.
+## Validation status
 
-Mount the new installer tape (not the original runtime tape). If an older RETROINST library exists, follow the installer-update procedure above; otherwise restore RETROINST using the fresh-install RSTLIB command. Confirm the replacement program is available with `CHKOBJ OBJ(RETROINST/REPLACE) OBJTYPE(*PGM)`. If the installer library cannot be restored, resolve the job-log diagnostics before proceeding.
-
-Only after verifying backups and the mounted image, enter:
-
-```cl
-CALL PGM(RETROINST/REPLACE) PARM('TAPDEV' 'ERASE')
-```
-
-REPLACE verifies the volume and five file labels, removes game-library entries from the current job's library list, changes the current library if necessary, deletes the old application libraries, and runs INSTALL. It accepts a partially installed system. The ERASE parameter is mandatory. If another job holds a lock or an authority error occurs, the program stops. **OS/400 may already have deleted some objects or libraries before reporting an error.** Inspect the detailed job log and recover from backup as needed. Do not assume a failed replacement left all old data intact.
-
-Wait for `RETRO AS/400 GAMES REPLACE COMPLETE`, then call `GAMES/GAMES7` as shown above. Fresh and replacement installation passed native V1R1 and V2R1 tests; all 15 game/world launch and return checks passed on V1R1. Physical hardware and a system without compilers installed remain untested.
-
-## Original runtime tape (manual fresh installation)
-
-Mount [the compiled runtime tape](media/as400-games-v07-runtime.tap), volume `GM07RT`, on your chosen tape device. Enter the following commands individually, replacing `TAPDEV` as described above:
-
-```cl
-RSTLIB SAVLIB(GAMES) DEV(TAPDEV) VOL(GM07RT) SEQNBR(1) ENDOPT(*REWIND)
-RSTLIB SAVLIB(ADVENT) DEV(TAPDEV) VOL(GM07RT) SEQNBR(2) ENDOPT(*REWIND)
-RSTLIB SAVLIB(ZMAC400) DEV(TAPDEV) VOL(GM07RT) SEQNBR(3) ENDOPT(*REWIND)
-RSTLIB SAVLIB(WANDER) DEV(TAPDEV) VOL(GM07RT) SEQNBR(4) ENDOPT(*REWIND)
-RSTLIB SAVLIB(ROCH400) DEV(TAPDEV) VOL(GM07RT) SEQNBR(5) ENDOPT(*REWIND)
-CALL PGM(GAMES/GAMES7)
-```
-
-The tape contains 64 objects including the five library objects, 250 data blocks and 6,147,912 bytes. No compiler invocation is required. Runtime restore and launch were verified on V1R1 under QSECOFR; compiler-free systems and ordinary profile authorities still need independent testing.
-
-## Source tape
-
-Mount [the complete source tape](media/as400-games-v07-fresh.tap) on your chosen tape device. This option requires native OPM COBOL/400 and CL/DDS creation facilities. Run these commands in one interactive job (`CALL QCMD` opens Command Entry). Replace `TAPDEV` in both the `CPYFRMTAP` command and the installer parameter:
-
-```cl
-CRTSRCPF FILE(QTEMP/GM7BOOT) RCDLEN(92)
-ADDPFM FILE(QTEMP/GM7BOOT) MBR(GM7INST)
-CPYFRMTAP QSYSTAP QTEMP/GM7BOOT FROMSEQNBR(1) FROMLABEL(GM7INST) TOMBR(GM7INST) FROMDEV(TAPDEV) FROMREELS(*SL) MBROPT(*REPLACE) NBRRCDS(549)
-CRTCLPGM PGM(QTEMP/GM7INST) SRCFILE(QTEMP/GM7BOOT)
-CALL PGM(QTEMP/GM7INST) PARM('TAPDEV')
-```
-
-Wait for GAMES7 V0.7 INSTALL COMPLETE, then CALL PGM(GAMES/GAMES7). If installation fails, inspect the job log and retain partial objects for diagnosis. Do not delete existing data to force a retry.
-
-The source image has 45 labeled files, 42,667 logical records and 3,440,688 bytes.
+The original v0.8 cartridge passed native fresh install, upgrade and repair tests on V1R1M0 and V2R1M0. The current Santa/400 combined cartridge has passed tape and source-archive checks; combined installation and playback are not yet recorded as passed. See [validation](docs/VALIDATION.md). Physical hardware and compiler-free guests remain untested.

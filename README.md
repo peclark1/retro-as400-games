@@ -1,27 +1,35 @@
-# Retro AS/400 Games
+# Retro AS/400 Games — AS/400 Arcade v0.8
 
-Classic games and original text adventures for the IBM AS/400, written for OS/400 V1R1 and played on a native 5250 terminal.
+Classic games. Legendary adventures.
 
-Version 0.7 brings together **12 game titles and 15 playable games and worlds** under one menu. The collection uses fixed-format OPM COBOL/400, DDS display files, CL and native physical files. No TCP/IP, IFS, SQL, ILE or host-side game runtime is required.
+AS/400 Arcade brings 12 game titles and 15 playable games and worlds, plus the Santa/400 Christmas animation, to the native 24×80 terminal on OS/400 V1R1 and V2R1. The collection uses fixed-format OPM COBOL/400, DDS display files, CL and native physical files. No TCP/IP, IFS, SQL, ILE or host-side game runtime is required.
 
-![GAMES7 v0.7 main menu](screenshots/games7-menu.png)
+![Original v0.8 Arcade main menu (before the Santa/400 addition)](screenshots/arcade-v08.png)
 
 ## Install and play
 
-| Distribution | Download | Requirements |
-| --- | --- | --- |
-| Ready-to-play | [Compiled runtime tape](media/as400-games-v07-runtime.tap) | OS/400 and compatible tape device; no compiler invocation |
-| Build on the AS/400 | [Complete source tape](media/as400-games-v07-fresh.tap) | OPM COBOL/400 and CL/DDS creation facilities |
+**[Download the current v0.8 installation tape (.tap.gz)](media/as400-games-v08.tap.gz).** This is the single complete installation tape, compressed for download. Extract it before mounting:
 
-Both tapes are standard-labeled SIMH images. Use a tape device or tape-image system compatible with your AS/400 and a system without the five application libraries. The OS/400 tape device name varies by installation (for example, `TAP01` or `TAP02`). Use your actual device name throughout the [installation instructions](INSTALL.md). Verify your downloads against the [checksums](SHA256SUMS.txt).
+```sh
+gzip -dk as400-games-v08.tap.gz
+```
 
-The [new precompiled installer instructions](INSTALL.md#new-precompiled-installer-tape-publication-pending) cover fresh installation, updating RETROINST, destructive replacement and tape-device troubleshooting. The new installer image is pending publication; the two existing downloads remain available.
+The resulting `as400-games-v08.tap` is a 7,740,696-byte standard-labeled SIMH tape image, volume GM08IN. Verify its SHA-256 against [SHA256SUMS.txt](SHA256SUMS.txt) (the checksum is for the decompressed tape). Mount read-only. The tape contains the precompiled programs, guided installer, game data, help, and corresponding source; a compiler is not invoked during installation or play.
 
-The packaged downloads are also available on the [v0.7 release page](https://github.com/peclark1/retro-as400-games/releases/tag/v0.7). After installation, enter:
+From Command Entry, substitute your actual OS/400 tape device for TAP02 in both commands:
 
 ```cl
-CALL PGM(GAMES/GAMES7)
+RSTLIB SAVLIB(ARCADINST) DEV(TAP02) VOL(GM08IN) SEQNBR(1) ENDOPT(*REWIND) MBROPT(*ALL)
+CALL PGM(ARCADINST/INSTALL) PARM('TAP02')
 ```
+
+Choose fresh installation, upgrade or repair as appropriate. Follow the guided player setup. Start Arcade later using `GAMES/ARCADE` or `CALL PGM(GAMES/ARCADE)`.
+
+The optional extended system menu opens with `GO GAMES/ARCADMAIN` (option 12 launches Arcade). IBM's original MAIN is not modified.
+
+[Installation and troubleshooting](INSTALL.md) · [Playing and saving](PLAY.md) · [Source and build](BUILD.md) · [Changes](CHANGELOG.md) · [Validation](docs/VALIDATION.md) · [Licensing](docs/RELEASE-LICENSING.md)
+
+The previous v0.7 distribution remains available through the [historical release](https://github.com/peclark1/retro-as400-games/releases/tag/v0.7) and [tag](https://github.com/peclark1/retro-as400-games/tree/v0.7).
 
 ## Games
 
@@ -39,10 +47,11 @@ CALL PGM(GAMES/GAMES7)
 | 10 | Zork II: The Wizard of Frobozz | Original Version 3 story. |
 | 11 | Zork III: The Dungeon Master | Original Version 3 story. |
 | 13 | Wander/400 | Four historical worlds: A3, CASTLE, LIBRARY and TUT. |
+| 15 | Santa/400 | Looping six-scene Christmas animation (not counted as a playable game). |
 
 Enter a game number and press Enter, or press F1 with the number entered for its history and instructions. F3 returns to the menu. Option 90 exits.
 
-For Zork, enter a new personal save-library name and select 12 before choosing a story. For Rochester, use the separate Rochester library field and option 14 before selecting 3. Reuse the existing library on later visits. Adventure/400 uses named saves per profile in ADVENT/ASAVE. Wander uses the shared single-slot WSAVE file. Back up your saves separately.
+Press F6 to configure personal Zork and Rochester save libraries and the default Wander world. The installer also offers guided setup. F5 in setup creates missing libraries; Enter saves the preferences. Existing save libraries can be reused. See [Playing and saving](PLAY.md). Adventure/400 uses named saves per profile, and Wander retains its shared single-slot save. Back up personal saves separately.
 
 ## Screenshots
 
@@ -88,15 +97,13 @@ The smaller games are original implementations of classic mechanics or original 
 
 ## Compatibility
 
-Both source installation and runtime restoration have passed OS/400 V1R1 application-level tests. The runtime restored all 64 objects in five libraries, and all 15 games and worlds opened and returned to the menu. This is opening-screen validation, not exhaustive playthrough testing.
+The original v0.8 build passed native OS/400 V1R1M0 and V2R1M0 fresh installation, upgrade, repair, ordinary-user configuration and the 15 game/world launch checks. The latest cartridge adds Santa/400, compiled on V1R1M0; tape structure and embedded source were checked, but installation and playback of this combined cartridge are not yet recorded as passed in the release validation. Physical hardware and a compiler-free guest remain untested. See [validation](docs/VALIDATION.md).
 
-A compiler was not invoked for runtime installation or play, but independent validation on a system without COBOL/400 installed remains outstanding. Physical hardware, later releases and ordinary player-profile authorities need additional validation. Runtime restoration is intended only for fresh installations.
-
-Please report your OS/400 release, hardware model, tape device, installation method and relevant job-log messages when reporting an issue. Do not post personal save data.
+Please report your OS/400 release, hardware model, tape device and job-log messages when reporting an issue. Do not post personal save data.
 
 ## Source and licenses
 
-See [build instructions](BUILD.md) for the source layout and tape generation procedure.
+Download the [complete corresponding v0.8 source archive](source/as400-games-v08-source.tar.gz) or extract the SOURCES sequence from the installation tape. See [build instructions](BUILD.md). The older browsable source tree is retained as a historical development reference; the release archive is authoritative for v0.8.
 
 Independently authored material is available under the [MIT license](LICENSE), subject to its scope. The historical components retain their respective [BSD notice](adventure/LICENSE-BSD-ADVENTURE.txt), [Zork MIT notice](zmachine/LICENSE-ZORK.txt) and [Wander GPL-3.0 license](wander/LICENSE). See [attribution and distribution terms](docs/RELEASE-LICENSING.md).
 
@@ -105,4 +112,4 @@ This project is independent and unaffiliated with IBM or the Star Trek rights ho
 ## Demonstrations
 
 - [Santa/400](santa/README.md) is a six-scene Christmas animation for V1R1,
-  with a browser preview, source installation tape and compiled runtime tape.
+  with a browser preview and historical standalone media. The current combined Arcade tape already includes Santa/400; no additional installation tape is needed.
