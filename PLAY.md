@@ -2,7 +2,8 @@
 
 Use `GAMES/ARCADE` or `CALL PGM(GAMES/ARCADE)`. When GAMES is on the
 library list, `ARCADE` also works. The established `GAMES/GAMES7` program
-entry point opens Arcade.
+entry point opens Arcade. Option 12 on the optional `GAMES/ARCADMAIN`
+system menu also opens it.
 
 | Classic games | Text adventures |
 | --- | --- |
@@ -20,12 +21,15 @@ F3 returns from a game and exits Arcade. Option 90 also exits Arcade.
 Santa/400 plays its looping Christmas animation immediately. Press F3
 to return to Arcade, or type 15 and press F1 for its help.
 
+![Santa/400 on a native 5250 display](screenshots/santa-v09.png)
+
 ## Player configuration
+
+![Player configuration](screenshots/player-configuration-v09.png)
 
 Arcade offers setup to new profiles. Press F6 to open it at any time.
 F3 skips initial setup or cancels edits. You can play classics,
 Adventure/400, and Wander with both personal-library fields blank.
-
 
 Type the name of a valid existing Zork or Rochester save library and
 press Enter to reuse it. Press F5 to create a missing library. F5 uses

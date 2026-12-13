@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9
+
+- Added visible native function-key legends to the optional extended
+  system menu, including F23 to set the initial menu.
+- The guided installer identifies Santa/400 on the welcome and completion
+  screens. The consolidated GM09IN tape installs and repairs Santa/400
+  with the other applications. Start it from Arcade option 15.
+
 ## v0.8
 
 - Added the precompiled Santa/400 Christmas animation as Arcade option 15,
