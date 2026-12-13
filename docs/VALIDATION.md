@@ -1,14 +1,43 @@
-# Arcade v0.8 validation
+# Arcade validation
 
-December 10, 2026. Native acceptance below describes the original v0.8
-cartridge before Santa/400 was added. It used disposable B10 OS/400 V1R1M0
-and D02 OS/400 V2R1M0 Solstice guests, with TAP02 and TAP01 respectively.
+## Arcade v0.9
 
-The Santa/400 update was built on V1R1M0 and the new tape structure and
-embedded source were verified. Installation and playback of the combined
-Santa/400 cartridge are pending owner acceptance. For that check, restore
-and run the installer, enter 15 in Arcade, and use F3 to return. Try
-15 followed by F1 to open the animation's help.
+On December 13, 2026, a disposable B10 running OS/400 V1R1M0 built the
+precompiled GM09IN cartridge using the published v0.8 libraries. All
+changed CL and DDS members compiled on V1R1M0. The build retained the
+native source-file level identifiers used by v0.8.
+
+| Guest | Result |
+| --- | --- |
+| B10 V1R1M0, TAP02 | Guided fresh installation. Guided repair restored a deliberately removed Santa/400 program. |
+| D02 V2R1M0, TAP01 | Guided upgrade from the published v0.8 cartridge retained player preferences, a separate object in GAMES, and the user's existing ARCADMAIN initial menu across sign-on. |
+
+On both guests, Arcade option 15 displayed distinct animation frames,
+F1 opened its help, and F3 returned to Arcade. The extended menu
+displayed its function-key legends. F4 prompted a command, option 12
+opened Arcade, and option 91 opened IBM MAIN. F23 changed the current
+profile's initial menu.
+
+The tape verifier checked eight native SAVLIB sequences and extracted
+the exact corresponding source archive from sequence 9. The final
+archive adds documentation edits. The eight native sequences are
+byte-identical to the ones installed during acceptance. Host game smoke
+tests, Rochester world checks, Adventure model checks and the three
+Z-machine story smoke tests passed.
+
+[Cartridge checksum](../SHA256SUMS.txt) · [Native menu capture](../screenshots/system-menu-v09.png) · [Santa/400 capture](../screenshots/santa-v09.png)
+
+Physical hardware and a compiler-free guest remain outside the v0.9 test
+coverage. The full game and saved-game matrix below was exercised on
+v0.8.
+
+## Arcade v0.8
+
+On December 10, 2026, the original v0.8 cartridge was validated on
+disposable B10 V1R1M0 and D02 V2R1M0 guests. The Santa/400 follow-up
+compiled on V1R1M0 and passed tape and source-archive checks. The v0.9
+record above covers guided installation and playback with Santa/400
+included.
 
 ## Release checklist
 
@@ -46,8 +75,6 @@ native save files match the separately tested payloads byte for byte.
 The eighth file extracts to the original 210-file source archive.
 The archive excludes local test logs, and the native save header
 contains a neutral build serial.
-
-[Current decompressed cartridge checksum](../SHA256SUMS.txt)
 
 ## Saved-game observations
 

@@ -1,5 +1,8 @@
 # Santa/400
 
+The [Arcade installer](../INSTALL.md) includes Santa/400. Enter 15 in
+Arcade to start the animation. The standalone tape instructions are below.
+
 On Christmas Eve, the North Pole IPL varies on the reindeer, the elves
 load the sleigh, and Santa makes one last stop before the AS/400 sends its
 Christmas greeting. The original character art fills a monochrome 24 × 80

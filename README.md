@@ -1,35 +1,35 @@
-# Retro AS/400 Games — AS/400 Arcade v0.8
+# Retro AS/400 Games — AS/400 Arcade v0.9
 
 Classic games. Legendary adventures.
 
 AS/400 Arcade brings 12 game titles and 15 playable games and worlds, plus the Santa/400 Christmas animation, to the native 24×80 terminal on OS/400 V1R1 and V2R1. The collection uses fixed-format OPM COBOL/400, DDS display files, CL and native physical files. No TCP/IP, IFS, SQL, ILE or host-side game runtime is required.
 
-![Original v0.8 Arcade main menu (before the Santa/400 addition)](screenshots/arcade-v08.png)
+![Arcade v0.9 on an OS/400 V2R1 color terminal](screenshots/arcade-v09.png)
 
 ## Install and play
 
-**[Download the current v0.8 installation tape (.tap.gz)](media/as400-games-v08.tap.gz).** This is the single complete installation tape, compressed for download. Extract it before mounting:
+**[Download the current v0.9 installation tape (.tap.gz)](media/as400-games-v09.tap.gz).** This is the single complete installation tape, compressed for download. Extract it before mounting:
 
 ```sh
-gzip -dk as400-games-v08.tap.gz
+gzip -dk as400-games-v09.tap.gz
 ```
 
-The resulting `as400-games-v08.tap` is a 7,740,696-byte standard-labeled SIMH tape image, volume GM08IN. Verify its SHA-256 against [SHA256SUMS.txt](SHA256SUMS.txt) (the checksum is for the decompressed tape). Mount read-only. The tape contains the precompiled programs, guided installer, game data, help, and corresponding source; a compiler is not invoked during installation or play.
+The resulting `as400-games-v09.tap` is a 7,740,616-byte standard-labeled SIMH tape image, volume GM09IN. Verify its SHA-256 against [SHA256SUMS.txt](SHA256SUMS.txt) (the checksum is for the decompressed tape). Mount read-only. The tape contains the precompiled programs, guided installer, game data, help, and corresponding source; a compiler is not invoked during installation or play.
 
 From Command Entry, substitute your actual OS/400 tape device for TAP02 in both commands:
 
 ```cl
-RSTLIB SAVLIB(ARCADINST) DEV(TAP02) VOL(GM08IN) SEQNBR(1) ENDOPT(*REWIND) MBROPT(*ALL)
+RSTLIB SAVLIB(ARCADINST) DEV(TAP02) VOL(GM09IN) SEQNBR(1) ENDOPT(*REWIND) MBROPT(*ALL)
 CALL PGM(ARCADINST/INSTALL) PARM('TAP02')
 ```
 
 Choose fresh installation, upgrade or repair as appropriate. Follow the guided player setup. Start Arcade later using `GAMES/ARCADE` or `CALL PGM(GAMES/ARCADE)`.
 
-The optional extended system menu opens with `GO GAMES/ARCADMAIN` (option 12 launches Arcade). IBM's original MAIN is not modified.
+Open the optional extended system menu with `GO GAMES/ARCADMAIN`. Option 12 opens Arcade, F23 sets the current user’s initial menu, and option 91 opens IBM MAIN. Enter 15 in Arcade to play Santa/400.
 
 [Installation and troubleshooting](INSTALL.md) · [Playing and saving](PLAY.md) · [Source and build](BUILD.md) · [Changes](CHANGELOG.md) · [Validation](docs/VALIDATION.md) · [Licensing](docs/RELEASE-LICENSING.md)
 
-The previous v0.7 distribution remains available through the [historical release](https://github.com/peclark1/retro-as400-games/releases/tag/v0.7) and [tag](https://github.com/peclark1/retro-as400-games/tree/v0.7).
+The [v0.8 distribution](https://github.com/peclark1/retro-as400-games/tree/bf0c2c791459c7b586066c83e6daaca19bbed917) is available in Git history. The v0.7 distribution remains available through the [historical release](https://github.com/peclark1/retro-as400-games/releases/tag/v0.7) and [tag](https://github.com/peclark1/retro-as400-games/tree/v0.7).
 
 ## Games
 
@@ -97,13 +97,13 @@ The smaller games are original implementations of classic mechanics or original 
 
 ## Compatibility
 
-The original v0.8 build passed native OS/400 V1R1M0 and V2R1M0 fresh installation, upgrade, repair, ordinary-user configuration and the 15 game/world launch checks. The latest cartridge adds Santa/400, compiled on V1R1M0; tape structure and embedded source were checked, but installation and playback of this combined cartridge are not yet recorded as passed in the release validation. Physical hardware and a compiler-free guest remain untested. See [validation](docs/VALIDATION.md).
+See the [native test record](docs/VALIDATION.md) for the v0.9 fresh installation, upgrade and Santa/400 playback checks.
 
 Please report your OS/400 release, hardware model, tape device and job-log messages when reporting an issue. Do not post personal save data.
 
 ## Source and licenses
 
-Download the [complete corresponding v0.8 source archive](source/as400-games-v08-source.tar.gz) or extract the SOURCES sequence from the installation tape. See [build instructions](BUILD.md). The older browsable source tree is retained as a historical development reference; the release archive is authoritative for v0.8.
+Download the [complete corresponding v0.9 source archive](source/as400-games-v09-source.tar.gz) or extract the SOURCES sequence from the installation tape. See [build instructions](BUILD.md). The older browsable source tree is retained as a historical development reference; the release archive is authoritative for v0.9.
 
 Independently authored material is available under the [MIT license](LICENSE), subject to its scope. The historical components retain their respective [BSD notice](adventure/LICENSE-BSD-ADVENTURE.txt), [Zork MIT notice](zmachine/LICENSE-ZORK.txt) and [Wander GPL-3.0 license](wander/LICENSE). See [attribution and distribution terms](docs/RELEASE-LICENSING.md).
 
